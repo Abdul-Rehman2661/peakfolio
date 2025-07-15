@@ -1,0 +1,21 @@
+import Joi from "joi";
+
+export const signupValidation = (data) => {
+  return Joi.object({
+    email: Joi.string().email().required(),
+    fullName: Joi.string().required(),
+    password: Joi.string().min(6).required(),
+    location: Joi.string().optional(),
+    description: Joi.string().optional(),
+    phone: Joi.string().optional(),
+    resume: Joi.string().optional(),
+    profileImage: Joi.string().optional(),
+  }).validate(data);
+};
+
+export const loginValidation = (data) => {
+  return Joi.object({
+    email: Joi.string().email().required(),
+    password: Joi.string().required(),
+  }).validate(data);
+};

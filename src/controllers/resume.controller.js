@@ -1,46 +1,28 @@
-import axios from "axios";
+import { resumeValidation } from "../validation/resume.validation.js";
+import { generateResumeMarkdown } from "../services/resume.service.js";
+
+import messages from "../utilities/messages.js";
+import {
+  successResponse,
+  badRequestErrorResponse,
+  serverErrorResponse,
+} from "../utilities/response.js";
 
 export const generateResume = async (req, res) => {
   try {
-    const { fullName, skills, experience, education } = req.body;
-
-    if (!fullName || !skills || !experience || !education) {
-      return res.status(400).json({ message: "Missing required fields" });
+    const { error } = resumeValidation(req.body);
+    if (error) {
+      return badRequestErrorResponse(res, messages.empytyField + " " + error.details[0].context.label);
     }
 
-    const prompt = `
-Create a professional resume with the following information:
+    const { markdown, html } = await generateResumeMarkdown(req.body);
 
-Name: ${fullName}
-Skills: ${skills.join(", ")}
-Experience: ${experience}
-Education: ${education}
+    if (req.query.format === "html") {
+      return res.status(200).send(html); // Send raw HTML
+    }
 
-Structure it with proper sections: Summary, Skills, Experience, Education.
-`;
-
-    const response = await axios.post(
-      "https://openrouter.ai/api/v1/chat/completions",
-      {
-        model: "mistralai/mistral-7b-instruct", 
-        messages: [
-          { role: "system", content: "You are a professional resume generator." },
-          { role: "user", content: prompt },
-        ]
-      },
-      {
-        headers: {
-          "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
-          "Content-Type": "application/json"
-        }
-      }
-    );
-
-    const resume = response.data.choices[0].message.content;
-    res.status(200).json({ resume });
-
+    return successResponse(res, messages.success, { resume: markdown });
   } catch (error) {
-    console.error("Error generating resume:", error.response?.data || error.message);
-    res.status(500).json({ message: "Failed to generate resume", error: error.response?.data });
+    return serverErrorResponse(res, error);
   }
 };

@@ -38,9 +38,14 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false, 
     },
-    categories: {
-      type: [String], 
-    },
+
+    categories: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Category",
+      },
+    ],
+
     statistics: {
       type: [String], 
     },
@@ -60,6 +65,21 @@ const userSchema = new mongoose.Schema(
         default: true, 
       },
     },
+    cards: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Card"
+      }
+    ],
+    defaultCard: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Card",
+      default: null
+    },
+    stripeCustomerId: {
+      type: String,
+    },
+    
   },
   {
     timestamps: true,

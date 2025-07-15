@@ -1,177 +1,146 @@
-import bcrypt from "bcrypt"
-import User from "../models/user.model.js";
-import {generateToken} from "../config/jwt.js"
+import {
+  createUser,
+  findUserByEmail,
+  findUserById,
+  findUserWithCardsByEmail,
+  findUserWithCardsById,
+  updateUserProfileData,
+  updateUserSettingsById,
+} from "../services/auth.service.js";
+
+import { generateToken } from "../utilities/jwt.js";
+import { signupValidation, loginValidation } from "../validation/auth.validation.js";
+
+import bcrypt from "bcrypt";
+
+import messages from "../utilities/messages.js";
+import {
+  successResponse,
+  badRequestErrorResponse,
+  notFoundResponse,
+  serverErrorResponse,
+} from "../utilities/response.js";
 
 export const signup = async (req, res) => {
-  const { email, fullName, password, location, description, phone, resume, profileImage } = req.body;
+  const userData = { ...req.body };
+  const { error } = signupValidation(userData);
+
+  if (error) {
+    return badRequestErrorResponse(res, messages.empytyField);
+  }
+
   try {
-    if (!email || !fullName || !password) {
-      return res.status(400).json({ message: "All Feild are required!" });
+    const userExists = await findUserByEmail(userData.email);
+    if (userExists) {
+      return badRequestErrorResponse(res, messages.emailAlreadyExist);
     }
 
-    if (password < 6) {
-      return res.status(400).json({ message: "password must be length of 6" });
-    }
+    const newUser = await createUser(userData);
 
-    const user = await User.findOne({ email });
-    if (user) return res.status(400).json({ message: "Email Already Exist" });
+    generateToken(newUser._id, newUser.role, res);
 
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
-    const newUser = new User({
-      email,
-      fullName,
-      location,
-      description,
-      phone,
-      resume,
-      profileImage, 
-      password: hashedPassword,
+    return successResponse(res, messages.userRegister, {
+      _id: newUser._id,
+      email: newUser.email,
+      fullName: newUser.fullName,
     });
-    if (newUser) {
-      generateToken(newUser._id, newUser.role, res);
-
-      await newUser.save();
-
-      return res.status(201).json({
-        _id: newUser._id,
-        email: newUser.email,
-        fullName: newUser.fullName,
-      });
-    } else {
-      return res.status(400).json({ message: "Invalid user" });
-    }
   } catch (err) {
-    console.log("Error in signup controller", err.message);
-    res.status(500).json({ message: "Internal Server Error" });
+    return serverErrorResponse(res, err);
   }
 };
 
 export const login = async (req, res) => {
-  const { email, password } = req.body;
+  const credentials = { ...req.body };
+  const { error } = loginValidation(credentials);
+
+  if (error) {
+    return badRequestErrorResponse(res, messages.validationErrors);
+  }
+
   try {
-    const user = await User.findOne({ email });
+    const user = await findUserWithCardsByEmail(credentials.email);
 
-    if (!user) {
-      return res.status(400).json({ message: "Invalid credentials" });
-    }
-
-    const isPasswordCorrect = await bcrypt.compare(password, user.password);
-    if (!isPasswordCorrect) {
-      return res.status(400).json({ message: "Invalid credentials" });
+    if (!user || !(await bcrypt.compare(credentials.password, user.password))) {
+      return badRequestErrorResponse(res, messages.incorrectPassword);
     }
 
     generateToken(user._id, user.role, res);
 
-
-    res.status(200).json({
+    return successResponse(res, messages.ok, {
       _id: user._id,
       fullName: user.fullName,
       email: user.email,
+      defaultCard: user.defaultCard,
+      cards: user.cards,
     });
   } catch (error) {
-    console.log("Error in login controller", error.message);
-    res.status(500).json({ message: "Internal Server Error" });
+    return serverErrorResponse(res, error);
   }
 };
-
 
 export const updateUserProfile = async (req, res) => {
   try {
     const userId = req.user.userId;
+    const data = { ...req.body };
 
-    const {
-      fullName,
-      description,
-      phone,
-      location,
-      showActivity,
-      profileImage,
-    } = req.body;
-
-    const user = await User.findById(userId);
-    if (!user) return res.status(404).json({ message: "User not found" });
-
-    if (fullName) user.fullName = fullName;
-    if (description) user.description = description;
-    if (phone) user.phone = phone;
-    if (location) user.location = location;
-    if (showActivity !== undefined) user.showActivity = showActivity === "true" || showActivity === true;
-    if (profileImage) user.profileImage = profileImage;
-
-    if (req.file) {
-      user.resume = req.file.filename;
+    const user = await findUserById(userId);
+    if (!user) {
+      return notFoundResponse(res, messages.NotFound);
     }
 
-    await user.save();
+    await updateUserProfileData(user, data, req.file);
 
-    res.status(200).json({
-      message: "Profile updated successfully",
-      user,
-    });
+    const updatedUser = await findUserWithCardsById(userId);
 
-  } catch (error) {
-    console.error("Error updating profile:", error);
-    res.status(500).json({ message: "Failed to update profile", error: error.message });
-  }
-};
-
-
-export const updateUserSettings = async (req, res) => {
-  const userId = req.user.userId;
-
-  console.log("Updating settings for user:", userId);
-
-  const {
-    darkMode,
-    categories,
-    statistics,
-    primaryColor,
-    secondaryColor,
-    notifications,
-  } = req.body;
-
-  try {
-    const updatedFields = {};
-
-    if (typeof darkMode === "boolean") updatedFields.darkMode = darkMode;
-    if (Array.isArray(categories)) updatedFields.categories = categories;
-    if (Array.isArray(statistics)) updatedFields.statistics = statistics;
-    if (typeof primaryColor === "string") updatedFields.primaryColor = primaryColor;
-    if (typeof secondaryColor === "string") updatedFields.secondaryColor = secondaryColor;
-
-    if (notifications) {
-      if (typeof notifications.achievementsReminders === "boolean") {
-        updatedFields["notifications.achievementsReminders"] = notifications.achievementsReminders;
-      }
-      if (typeof notifications.goalDeadlines === "boolean") {
-        updatedFields["notifications.goalDeadlines"] = notifications.goalDeadlines;
-      }
-    }
-
-    const updatedUser = await User.findByIdAndUpdate(
-      userId,
-      { $set: updatedFields },
-      { new: true }
-    );
-
-    if (!updatedUser) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    return res.status(200).json({
-      message: "Settings updated successfully",
+    return successResponse(res, messages.updateSuccess, {
       user: updatedUser,
     });
-
   } catch (error) {
-    console.error("Error updating settings:", error.message);
-    return res.status(500).json({
-      message: "Server error",
-      error: error.message,
-    });
+    return serverErrorResponse(res, error);
   }
 };
 
+export const updateUserSettings = async (req, res) => {
+  try {
+    const userId = req.user.userId;
+    const updates = { ...req.body };
 
+    const validFields = {
+      darkMode: typeof updates.darkMode === "boolean",
+      categories: Array.isArray(updates.categories),
+      statistics: Array.isArray(updates.statistics),
+      primaryColor: typeof updates.primaryColor === "string",
+      secondaryColor: typeof updates.secondaryColor === "string",
+    };
+
+    const updatedFields = Object.entries(validFields).reduce((acc, [key, valid]) => {
+      if (valid) acc[key] = updates[key];
+      return acc;
+    }, {});
+
+    if (updates.notifications) {
+      const notif = updates.notifications;
+
+      if (typeof notif.achievementsReminders === "boolean") {
+        updatedFields["notifications.achievementsReminders"] =
+          notif.achievementsReminders;
+      }
+
+      if (typeof notif.goalDeadlines === "boolean") {
+        updatedFields["notifications.goalDeadlines"] = notif.goalDeadlines;
+      }
+    }
+
+    const updatedUser = await updateUserSettingsById(userId, updatedFields);
+
+    if (!updatedUser) {
+      return notFoundResponse(res, messages.NotFound);
+    }
+
+    return successResponse(res, messages.updateSuccess, {
+      user: updatedUser,
+    });
+  } catch (error) {
+    return serverErrorResponse(res, error);
+  }
+};

@@ -18,6 +18,12 @@ const taskSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    category: {
+      type: String,
+      default: "Uncategorized",
+    },
+    
+    
     title: {
       type: String,
       required: true,

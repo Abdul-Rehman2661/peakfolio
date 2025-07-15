@@ -1,4 +1,3 @@
-// routes/task.routes.js
 import express from "express";
 import { createTask, updateTask, deleteTask, getFilteredTasks } from "../controllers/task.controller.js";
 import { authenticate } from "../middlewares/auth.middleware.js";

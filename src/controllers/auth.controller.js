@@ -3,9 +3,7 @@ import {
   findUserByEmail,
   findUserById,
   findUserWithCardsByEmail,
-  findUserWithCardsById,
-  updateUserProfileData,
-  updateUserSettingsById,
+  updateUserData,
 } from "../services/auth.service.js";
 
 import { generateToken } from "../utilities/jwt.js";
@@ -78,69 +76,18 @@ export const login = async (req, res) => {
   }
 };
 
-export const updateUserProfile = async (req, res) => {
-  try {
-    const userId = req.user.userId;
-    const data = { ...req.body };
-
-    const user = await findUserById(userId);
-    if (!user) {
-      return notFoundResponse(res, messages.NotFound);
-    }
-
-    await updateUserProfileData(user, data, req.file);
-
-    const updatedUser = await findUserWithCardsById(userId);
-
-    return successResponse(res, messages.updateSuccess, {
-      user: updatedUser,
-    });
-  } catch (error) {
-    return serverErrorResponse(res, error);
-  }
-};
-
-export const updateUserSettings = async (req, res) => {
+export const updateUser = async (req, res) => {
   try {
     const userId = req.user.userId;
     const updates = { ...req.body };
+    const file = req.file;
 
-    const validFields = {
-      darkMode: typeof updates.darkMode === "boolean",
-      categories: Array.isArray(updates.categories),
-      statistics: Array.isArray(updates.statistics),
-      primaryColor: typeof updates.primaryColor === "string",
-      secondaryColor: typeof updates.secondaryColor === "string",
-    };
+    const updatedUser = await updateUserData(userId, updates, file);
+    if (!updatedUser) return notFoundResponse(res, messages.NotFound);
 
-    const updatedFields = Object.entries(validFields).reduce((acc, [key, valid]) => {
-      if (valid) acc[key] = updates[key];
-      return acc;
-    }, {});
-
-    if (updates.notifications) {
-      const notif = updates.notifications;
-
-      if (typeof notif.achievementsReminders === "boolean") {
-        updatedFields["notifications.achievementsReminders"] =
-          notif.achievementsReminders;
-      }
-
-      if (typeof notif.goalDeadlines === "boolean") {
-        updatedFields["notifications.goalDeadlines"] = notif.goalDeadlines;
-      }
-    }
-
-    const updatedUser = await updateUserSettingsById(userId, updatedFields);
-
-    if (!updatedUser) {
-      return notFoundResponse(res, messages.NotFound);
-    }
-
-    return successResponse(res, messages.updateSuccess, {
-      user: updatedUser,
-    });
+    return successResponse(res, messages.updateSuccess, { user: updatedUser });
   } catch (error) {
-    return serverErrorResponse(res, error);
+    return serverErrorResponse(res, error); 
   }
 };
+

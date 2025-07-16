@@ -1,5 +1,9 @@
 import User from "../models/user.model.js";
+import { userUpdateSchema } from "../validation/auth.validation.js";
+import { imagekit } from "../utilities/imagekit.js";
+import fs from "fs";
 import bcrypt from "bcrypt";
+import path from "path";
 
 export const createUser = async (userData) => {
   const hashedPassword = await bcrypt.hash(userData.password, 10);
@@ -23,14 +27,53 @@ export const findUserWithCardsById = async (id) => {
   return await User.findById(id).populate("defaultCard cards");
 };
 
-export const updateUserProfileData = async (user, data, file) => {
-  Object.assign(user, data);
-  if (file) {
-    user.resume = file.filename;
-  }
-  return await user.save();
-};
+export const updateUserData = async (userId, updates, file) => {
+  const user = await findUserById(userId);
+  if (!user) return null;
 
-export const updateUserSettingsById = async (id, fields) => {
-  return await User.findByIdAndUpdate(id, { $set: fields }, { new: true });
+  const { error, value: validUpdates } = userUpdateSchema.validate(updates);
+  if (error) throw error;
+
+  for (const key in validUpdates) {
+    if (key === "notifications") {
+      for (const notifKey in validUpdates.notifications) {
+        user.notifications[notifKey] = validUpdates.notifications[notifKey];
+      }
+    } else {
+      user[key] = validUpdates[key];
+    }
+  }
+
+  if (file) {
+    const filePath = file.path;
+
+    try {
+      const uploadDir = path.dirname(filePath);
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+
+      const imageBuffer = fs.readFileSync(filePath);
+
+      const uploaded = await imagekit.upload({
+        file: imageBuffer,
+        fileName: `${user._id}_profile.jpg`,
+        folder: "/todoApp/users",
+      });
+
+      user.profileImage = uploaded.url;
+
+      try {
+        fs.unlinkSync(filePath);
+      } catch (unlinkErr) {
+        console.error(" Failed to delete local image:", unlinkErr.message);
+      }
+    } catch (err) {
+      console.error(" Error handling uploaded file:", err.message);
+      throw err;
+    }
+  }
+
+  await user.save();
+  return await findUserWithCardsById(userId);
 };

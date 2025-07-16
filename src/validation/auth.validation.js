@@ -19,3 +19,22 @@ export const loginValidation = (data) => {
     password: Joi.string().required(),
   }).validate(data);
 };
+
+
+export const userUpdateSchema = Joi.object({
+  fullName: Joi.string().optional(),
+  email: Joi.string().email().optional(),
+  phone: Joi.string().optional(),
+  profileImage: Joi.string().optional(),
+  location: Joi.string().optional(),
+  description: Joi.string().optional(),
+  darkMode: Joi.boolean().optional(),
+  primaryColor: Joi.string().optional(),
+  secondaryColor: Joi.string().optional(),
+  categories: Joi.array().items(Joi.string()).optional(),
+  statistics: Joi.array().items(Joi.string()).optional(),
+  notifications: Joi.object({
+    achievementsReminders: Joi.boolean().optional(),
+    goalDeadlines: Joi.boolean().optional(),
+  }).optional(),
+});

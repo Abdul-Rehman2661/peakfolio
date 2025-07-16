@@ -30,10 +30,8 @@ export const findUserWithCardsById = async (id) => {
 export const updateUserData = async (userId, updates, file) => {
   const user = await findUserById(userId);
   if (!user) return null;
-
   const { error, value: validUpdates } = userUpdateSchema.validate(updates);
   if (error) throw error;
-
   for (const key in validUpdates) {
     if (key === "notifications") {
       for (const notifKey in validUpdates.notifications) {
@@ -44,6 +42,7 @@ export const updateUserData = async (userId, updates, file) => {
     }
   }
 
+  
   if (file) {
     const filePath = file.path;
 

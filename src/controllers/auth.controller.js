@@ -19,14 +19,19 @@ import {
   badRequestErrorResponse,
   notFoundResponse,
   serverErrorResponse,
+  validationErrorResponse
 } from "../utilities/response.js";
 
 export const signup = async (req, res) => {
   const userData = { ...req.body };
-  const { error } = signupValidation(userData);
 
+  const { error } = signupValidation(userData);
   if (error) {
-    return badRequestErrorResponse(res, messages.empytyField);
+    const errors = error.details.map((err) => ({
+      field: err.context.label || err.context.key,
+      message: `${err.context.label || err.context.key} is required or invalid`,
+    }));
+    return validationErrorResponse(res, errors);
   }
 
   try {

@@ -1,5 +1,5 @@
 import  messageUtil  from "./messages.js";
-import { StatusCodes, getReasonPhrase }   from "http-status-codes";
+import { StatusCodes }   from "http-status-codes";
 
 export const successResponse = (res, message, data, token) => {
   const response = {

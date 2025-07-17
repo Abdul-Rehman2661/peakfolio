@@ -11,6 +11,14 @@ export const createUser = async (userData) => {
   return await newUser.save();
 };
 
+export const getAllUsersService = async () => {
+  return await User.find().select("-password");
+}
+
+export const getLoggedInUserService = async (userId) => {
+  return await User.findById(userId).select("-password"); 
+};
+
 export const findUserByEmail = async (email) => {
   return await User.findOne({ email });
 };

@@ -4,6 +4,8 @@ import {
   findUserById,
   findUserWithCardsByEmail,
   updateUserData,
+  getAllUsersService,
+  getLoggedInUserService
 } from "../services/auth.service.js";
 
 import { generateToken } from "../utilities/jwt.js";
@@ -75,6 +77,26 @@ export const login = async (req, res) => {
     return serverErrorResponse(res, error);
   }
 };
+
+export const getAllUsers = async (req, res) => {
+  try {
+    const users = await getAllUsersService();
+    return successResponse(res, messages.ok, users);
+  } catch (error) {
+    return serverErrorResponse(res, error);
+  }
+}
+
+export const getLoggedInUser = async (req, res) => {
+  try {
+    const user = await getLoggedInUserService(req.user._id);
+    return successResponse(res, messages.ok, user);
+  } catch (error) {
+    return serverErrorResponse(res, error);
+  }
+};
+
+
 
 export const updateUser = async (req, res) => {
   try {

@@ -11,5 +11,4 @@ router.delete("/tasks/:id", authenticate, deleteTask);
 
 router.get("/tasks", authenticate, getFilteredTasks);
 
-
 export default router;

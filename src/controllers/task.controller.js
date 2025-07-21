@@ -1,70 +1,97 @@
 import {
   createTaskService,
   updateTaskService,
-  deleteTaskById,
-  getFilteredTasksService,
+  deleteTaskService,
+  getFilteredTasks,
 } from "../services/task.service.js";
 
 import {
   createTaskValidation,
   updateTaskValidation,
 } from "../validation/task.validation.js";
-
+import Task from "../models/task.model.js";
 import messages from "../utilities/messages.js";
 import {
   successResponse,
-  badRequestErrorResponse,
-  notFoundResponse,
   serverErrorResponse,
   authorizationErrorResponse,
 } from "../utilities/response.js";
 
 export const createTask = async (req, res) => {
-  const { error } = createTaskValidation(req.body);
-  if (error) return badRequestErrorResponse(res, error.message);
-
   try {
-    const task = await createTaskService(req.body, req.user.userId, req.file);
-    return successResponse(res, messages.taskCreated, { task });
-  } catch (err) {
-    return serverErrorResponse(res, err);
+    const userId = req.user?.userId;
+    if (!userId) {
+      return authorizationErrorResponse(res, messages.taskNotFound);
+    }
+
+    const task = await createTaskService(req.body, userId, req.file);
+    return successResponse(res, messages.ok, task);
+  } catch (error) {
+    console.error("Error creating task:", error);
+    return serverErrorResponse(res, error);
   }
 };
 
 export const updateTask = async (req, res) => {
-  const { error } = updateTaskValidation(req.body);
-  if (error) return badRequestErrorResponse(res, error.message);
-
   try {
-    const result = await updateTaskService(req.params.id, req.body, req.user.userId, req.file);
+    const userId = req.user?.userId;
+    if (!userId) {
+      return authorizationErrorResponse(res, messages.taskNotFound);
+    }
 
-    if (result === "NOT_FOUND") return notFoundResponse(res, messages.taskNotFound);
-    if (result === "FORBIDDEN") return authorizationErrorResponse(res, messages.forbiddenTask);
+    const taskId = req.params.id;
+    const updatedTask = await updateTaskService(taskId, req.body, userId);
 
-    return successResponse(res, messages.taskUpdated, { task: result });
-  } catch (err) {
-    return serverErrorResponse(res, err);
+    if (!updatedTask) {
+      return res.status(404).json({ message: "Task not found or unauthorized" });
+    }
+
+    return successResponse(res, messages.ok, updatedTask);
+  } catch (error) {
+    console.error("Error updating task:", error);
+    return serverErrorResponse(res, error);
   }
 };
 
 export const deleteTask = async (req, res) => {
   try {
-    const result = await deleteTaskById(req.params.id, req.user.userId);
+    const userId = req.user?.userId;
+    const taskId = req.params.id;
 
-    if (result === "NOT_FOUND") return notFoundResponse(res, messages.taskNotFound);
-    if (result === "FORBIDDEN") return authorizationErrorResponse(res, messages.forbiddenTask);
+    if (!userId) {
+      return authorizationErrorResponse(res, messages.taskNotFound);
+    }
 
-    return successResponse(res, messages.taskDeleted);
-  } catch (err) {
-    return serverErrorResponse(res, err);
+    const deleted = await deleteTaskService(taskId, userId);
+
+    if (!deleted) {
+      return res.status(404).json({ message: "Task not found or not authorized." });
+    }
+
+    return successResponse(res, messages.ok, { message: "Task deleted successfully." });
+  } catch (error) {
+    console.error("Error deleting task:", error);
+    return serverErrorResponse(res, error);
   }
 };
 
-export const getFilteredTasks = async (req, res) => {
+export const filterTasks = async (req, res) => {
   try {
-    const tasks = await getFilteredTasksService(req.query, req.user.userId);
-    return successResponse(res, messages.ok, { tasks });
-  } catch (err) {
-    return serverErrorResponse(res, err);
+    const userId = req.user?.userId;
+    if (!userId) {
+      return authorizationErrorResponse(res, messages.taskNotFound);
+    }
+
+    const filters = {
+      isImportant: req.query.isImportant,
+      isCompleted: req.query.isCompleted,
+      time: req.query.time,
+    };
+
+    const tasks = await getFilteredTasks(userId, filters);
+    return successResponse(res, messages.ok, tasks);
+  } catch (error) {
+    console.error("Error filtering tasks:", error);
+    return serverErrorResponse(res, error);
   }
 };

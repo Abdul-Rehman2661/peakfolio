@@ -94,14 +94,17 @@ export const getAllUsers = async (req, res) => {
 
 export const getLoggedInUser = async (req, res) => {
   try {
-    const user = await getLoggedInUserService(req.user._id);
+
+    const user = await getLoggedInUserService(req.user.userId);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "Record Not Found" });
+    }
+
     return successResponse(res, messages.ok, user);
   } catch (error) {
     return serverErrorResponse(res, error);
   }
 };
-
-
 
 export const updateUser = async (req, res) => {
   try {

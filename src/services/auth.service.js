@@ -15,9 +15,12 @@ export const getAllUsersService = async () => {
   return await User.find().select("-password");
 }
 
+
 export const getLoggedInUserService = async (userId) => {
-  return await User.findById(userId).select("-password"); 
+  if (!userId) return null;
+  return await User.findById(userId).select("-password").populate("cards").populate("categories");
 };
+
 
 export const findUserByEmail = async (email) => {
   return await User.findOne({ email });

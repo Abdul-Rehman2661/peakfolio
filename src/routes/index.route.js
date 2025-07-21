@@ -4,7 +4,7 @@ import taskRoutes from "./task.route.js";
 import resumeRoutes from "./resume.route.js";
 import paymentRoutes from "./payment.route.js";
 import categoryRoutes from "./category.route.js";
-import statisticsRoutes from "./auth.route.js";
+import statisticsRoutes from "./statistics.route.js";
 import planRoutes from "./plan.route.js";
 import achievementRoutes from "./achievement.routes.js";
 import accomplishmentRoutes from "./accomplishment.routes.js";

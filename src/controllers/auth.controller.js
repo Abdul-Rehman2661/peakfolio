@@ -121,3 +121,13 @@ export const updateUser = async (req, res) => {
   }
 };
 
+export const logout = (req, res) => {
+  try {
+    res.cookie("jwt", "", { maxAge: 0 });
+    return successResponse(res, messages.logout);
+  } catch (error) {
+    return serverErrorResponse(res, error); 
+  }
+};
+
+

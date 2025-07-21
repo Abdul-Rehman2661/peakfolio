@@ -35,7 +35,8 @@ const messages = {
     statusCancelled: "Cancelled Quote Successfully",
     taskNotFound: "Task Not Found",
     CardAttach: "Card Attached Successfully",
-    setDefaultCard: "Set Default card"
+    setDefaultCard: "Set Default card",
+    logout:"User logout Successfully"
   };
 
   export default messages;

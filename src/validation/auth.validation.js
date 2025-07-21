@@ -44,4 +44,3 @@ export const userUpdateSchema = Joi.object({
     goalDeadlines: Joi.boolean().optional(),
   }).optional()
 });
-

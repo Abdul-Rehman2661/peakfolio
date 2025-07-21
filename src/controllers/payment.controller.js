@@ -28,7 +28,7 @@ export const attachCard = async (req, res) => {
   try {
     const { userId, customerId, paymentMethodId, cardholderName } = req.body;
     const methodId = await attachCardService(userId, customerId, paymentMethodId, cardholderName);
-    return successResponse(res, messages.success, { paymentMethodId: methodId });
+    return successResponse(res, messages.CardAttach, { paymentMethodId: methodId });
   } catch (err) {
     return serverErrorResponse(res, err);
   }
@@ -38,7 +38,7 @@ export const setDefaultCard = async (req, res) => {
   try {
     const { userId, customerId, paymentMethodId } = req.body;
     await setDefaultCardService(userId, customerId, paymentMethodId);
-    return successResponse(res, messages.success);
+    return successResponse(res, messages.setDefaultCard);
   } catch (err) {
     return serverErrorResponse(res, err);
   }

@@ -5,7 +5,7 @@ import {
   serverErrorResponse,
 } from "../utilities/response.js";
 
-export const getUserStatistics = async (req, res) => {
+export const getTaskStatistics = async (req, res) => {
   try {
     const userId = req.user.userId;
     const stats = await getUserTaskStats(userId);

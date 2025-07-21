@@ -1,3 +1,4 @@
+
 const messages = {
     ok: "success",
     userRegister: "Your Request Has Been sent for Approval",
@@ -33,6 +34,8 @@ const messages = {
     statusApproved: "Approved Quote Successfully",
     statusCancelled: "Cancelled Quote Successfully",
     taskNotFound: "Task Not Found",
+    CardAttach: "Card Attached Successfully",
+    setDefaultCard: "Set Default card"
   };
 
   export default messages;

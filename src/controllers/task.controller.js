@@ -4,7 +4,6 @@ import {
   deleteTaskService,
   getFilteredTasks,
 } from "../services/task.service.js";
-
 import {
   createTaskValidation,
   updateTaskValidation,
@@ -31,6 +30,7 @@ export const createTask = async (req, res) => {
     return serverErrorResponse(res, error);
   }
 };
+
 
 export const updateTask = async (req, res) => {
   try {
@@ -65,7 +65,7 @@ export const deleteTask = async (req, res) => {
     const deleted = await deleteTaskService(taskId, userId);
 
     if (!deleted) {
-      return res.status(404).json({ message: "Task not found or not authorized." });
+      return authorizationErrorResponse(res, messages.taskNotFound);
     }
 
     return successResponse(res, messages.ok, { message: "Task deleted successfully." });

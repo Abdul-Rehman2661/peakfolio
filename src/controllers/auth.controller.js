@@ -7,20 +7,19 @@ import {
   getAllUsersService,
   getLoggedInUserService
 } from "../services/auth.service.js";
-
 import { generateToken } from "../utilities/jwt.js";
 import { signupValidation, loginValidation } from "../validation/auth.validation.js";
-
 import bcrypt from "bcrypt";
-
 import messages from "../utilities/messages.js";
 import {
   successResponse,
   badRequestErrorResponse,
   notFoundResponse,
   serverErrorResponse,
-  validationErrorResponse
+  validationErrorResponse,
+  authorizationErrorResponse
 } from "../utilities/response.js";
+
 
 export const signup = async (req, res) => {
   const userData = { ...req.body };
@@ -97,7 +96,7 @@ export const getLoggedInUser = async (req, res) => {
 
     const user = await getLoggedInUserService(req.user.userId);
     if (!user) {
-      return res.status(404).json({ success: false, message: "Record Not Found" });
+      return authorizationErrorResponse(res, messages.taskNotFound);
     }
 
     return successResponse(res, messages.ok, user);
@@ -114,6 +113,7 @@ export const updateUser = async (req, res) => {
 
     const updatedUser = await updateUserData(userId, updates, file);
     if (!updatedUser) return notFoundResponse(res, messages.NotFound);
+
 
     return successResponse(res, messages.updateSuccess, { user: updatedUser });
   } catch (error) {

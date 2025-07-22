@@ -18,7 +18,7 @@ export const generateResume = async (req, res) => {
     const { markdown, html } = await generateResumeMarkdown(req.body);
 
     if (req.query.format === "html") {
-      return res.status(200).send(html); // Send raw HTML
+      return res.status(200).send(html); 
     }
 
     return successResponse(res, messages.success, { resume: markdown });

@@ -36,7 +36,13 @@ const messages = {
     taskNotFound: "Task Not Found",
     CardAttach: "Card Attached Successfully",
     setDefaultCard: "Set Default card",
-    logout:"User logout Successfully"
+    logout:"User logout Successfully",
+    activityLogged: "Activity logged successfully",
+    activityFetched: "User activities fetched successfully", 
+    featureCreated: "Premium feature added successfully",
+    templateAdded: "Resume template added successfully",
+    resumeGenerated: "Resume generated successfully",
+
   };
 
   export default messages;

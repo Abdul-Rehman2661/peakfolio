@@ -2,6 +2,7 @@
 const messages = {
     ok: "success",
     userRegister: "Your Request Has Been sent for Approval",
+    created: "Created Successfully",
     QuoteAdded: "Quote added successfully",
     NotFound: "Record Not Found",
     NotApproved: "Your Account Has Not Been Approved Till Yet",
@@ -42,6 +43,7 @@ const messages = {
     featureCreated: "Premium feature added successfully",
     templateAdded: "Resume template added successfully",
     resumeGenerated: "Resume generated successfully",
+    customStats: "Invalid JSON in customStats"
 
   };
 

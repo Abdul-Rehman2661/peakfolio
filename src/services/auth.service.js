@@ -1,6 +1,7 @@
 import User from "../models/user.model.js";
 import { userUpdateSchema } from "../validation/auth.validation.js";
 import { imagekit } from "../utilities/imagekit.js";
+import { addActivity } from "./recentActivity.service.js";
 import fs from "fs";
 import bcrypt from "bcrypt";
 import path from "path";
@@ -85,5 +86,8 @@ export const updateUserData = async (userId, updates, file) => {
   }
 
   await user.save();
+
+  await addActivity(userId, "Profile Updated", "You updated your profile information.");
+
   return await findUserWithCardsById(userId);
 };

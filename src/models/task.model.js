@@ -37,9 +37,11 @@ const taskSchema = new mongoose.Schema(
       type: String,
     },
     isCompleted: {
-      type: Boolean,
-      default: false,
+      type: String,
+      enum: ['pending', 'complete'],
+      default: 'Pending',
     },
+    
     privateNote: {
       type: String,
     },

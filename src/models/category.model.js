@@ -4,11 +4,22 @@ const categorySchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
+    trim: true,
   },
-  user: {
+  userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
+    required: true
   },
-});
+  goals: {
+    type: Number,
+    default: 0
+  },
+  achievements: {
+    type: Number,
+    default: 0
+  }
+}, { timestamps: true });
 
-export default mongoose.model("Category", categorySchema);
+const Category = mongoose.model("Category", categorySchema);
+export default Category;

@@ -7,6 +7,7 @@ import categoryRoutes from "./category.route.js";
 import statisticsRoutes from "./statistics.route.js";
 import achievementRoutes from "./achievement.routes.js";
 import accomplishmentRoutes from "./accomplishment.routes.js";
+import recentActivity from "./reacentActivity.route.js";
 import premium from "./premium.routes.js";
 import upload from "./resume10$.routes.js";
 
@@ -21,6 +22,7 @@ router.use("/categories", categoryRoutes);
 router.use("/statistics", statisticsRoutes);
 router.use("/achievements", achievementRoutes);
 router.use("/accomplishments", accomplishmentRoutes);
+router.use("/recent", recentActivity);
 router.use("/premium", premium);
 router.use("/upload", upload);
 

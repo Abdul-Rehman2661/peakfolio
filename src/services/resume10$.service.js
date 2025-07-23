@@ -1,28 +1,21 @@
 import axios from "axios";
 
-export const generateResumeService = async (resume, template) => {
-  const prompt = `
-You are a professional resume designer. Convert the following resume into this format: ${template}.
-Resume:
-${resume}
-`;
+export const generateResumeWithTemplate = async (extractedText, selectedTemplate) => {
+  const prompt = `Reformat the following resume into a professional resume using the "${selectedTemplate}" layout. Keep it clean and structured:\n\n${extractedText}`;
 
   const response = await axios.post(
     "https://openrouter.ai/api/v1/chat/completions",
     {
-      model: "openai/gpt-4o", // or your selected model
+      model: "openai/gpt-4", // or another model available on OpenRouter
       messages: [{ role: "user", content: prompt }],
     },
     {
       headers: {
-        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+        "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
         "Content-Type": "application/json",
       },
     }
   );
 
-  const aiResponse = response?.data?.choices?.[0]?.message?.content;
-  if (!aiResponse) throw new Error("Failed to generate resume");
-
-  return aiResponse.trim();
+  return response.data.choices[0].message.content;
 };

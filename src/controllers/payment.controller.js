@@ -20,7 +20,7 @@ export const createStripeCustomer = async (req, res) => {
     const customer = await createStripeCustomerService(email, name);
     return successResponse(res, messages.success, { customer });
   } catch (err) {
-    return serverErrorResponse(res, err);
+    return serverErrorResponse(res, messages.serverError);
   }
 };
 
@@ -30,7 +30,7 @@ export const attachCard = async (req, res) => {
     const methodId = await attachCardService(userId, customerId, paymentMethodId, cardholderName);
     return successResponse(res, messages.CardAttach, { paymentMethodId: methodId });
   } catch (err) {
-    return serverErrorResponse(res, err);
+    return serverErrorResponse(res, messages.serverError);
   }
 };
 

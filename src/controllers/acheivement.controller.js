@@ -16,7 +16,7 @@ import {
         try {
           req.body.customStats = JSON.parse(req.body.customStats);
         } catch (err) {
-          return serverErrorResponse(res, "Invalid format for customStats");
+          return serverErrorResponse(res, messages.customStats);
         }
       }
   
@@ -27,7 +27,7 @@ import {
       return successResponse(res, messages.created, achievement);
     } catch (error) {
       console.error("CREATE ERROR:", error);
-      return serverErrorResponse(res, error.message);
+      return serverErrorResponse(res, serverError);
     }
   };
   
@@ -36,7 +36,7 @@ import {
       const achievements = await getAchievementsService(req.user._id);
       return successResponse(res, messages.ok, achievements);
     } catch (error) {
-      return serverErrorResponse(res, error.message);
+      return serverErrorResponse(res, serverError);
     }
   };
   
@@ -46,7 +46,7 @@ import {
       if (!achievement) return serverErrorResponse(res, messages.NotFound);
       return successResponse(res, messages.ok, achievement);
     } catch (error) {
-      return serverErrorResponse(res, error.message);
+      return serverErrorResponse(res, serverError);
     }
   };
   
@@ -54,9 +54,9 @@ import {
     try {
       const updated = await updateAchievementService(req.params.id, req.body);
       if (!updated) return serverErrorResponse(res, messages.NotFound);
-      return successResponse(res, messages.updated, updated);
+      return successResponse(res, messages.updateSuccess, updated);
     } catch (error) {
-      return serverErrorResponse(res, error.message);
+      return serverErrorResponse(res, serverError);
     }
   };
   
@@ -64,9 +64,9 @@ import {
     try {
       const deleted = await deleteAchievementService(req.params.id);
       if (!deleted) return serverErrorResponse(res, messages.NotFound);
-      return successResponse(res, messages.deleted);
+      return successResponse(res, messages.deleteSuccess);
     } catch (error) {
-      return serverErrorResponse(res, error.message);
+      return serverErrorResponse(res, serverError);
     }
   };
   

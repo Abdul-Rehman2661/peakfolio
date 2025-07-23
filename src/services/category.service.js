@@ -1,55 +1,26 @@
-import Category from "../models/category.model.js";
 import Task from "../models/task.model.js";
-import User from "../models/user.model.js";
 
-export const createCategory = async (name, userId) => {
-  const category = await Category.create({ name, user: userId });
-  await User.findByIdAndUpdate(userId, {
-    $push: { catagories: category._id },
-  });
-  return category;
-};
+export const getCategoryStatsService = async (userId) => {
+  const tasks = await Task.find({ user: userId });
 
-export const updateCategoryById = async (categoryId, newName) => {
-  const updated = await Category.findByIdAndUpdate(
-    categoryId,
-    { name: newName },
-    { new: true }
-  );
-  return updated;
-};
+  const statsMap = {};
 
-export const deleteCategoryById = async (categoryId, userId) => {
-  await Category.findByIdAndDelete(categoryId);
-  await User.findByIdAndUpdate(userId, {
-    $pull: { catagories: categoryId },
-  });
-};
+  tasks.forEach(task => {
+    const category = task.category || "Uncategorized";
 
-export const getStatsByUserId = async (userId) => {
-  const categories = await Category.find({ user: userId });
-
-  const stats = await Promise.all(
-    categories.map(async (cat) => {
-      const total = await Task.countDocuments({
-        category: cat._id,
-        user: userId,
-      });
-
-      const completed = await Task.countDocuments({
-        category: cat._id,
-        user: userId,
-        isCompleted: true,
-      });
-
-      return {
-        _id: cat._id,
-        name: cat.name,
-        goals: total,
-        achievement: completed,
+    if (!statsMap[category]) {
+      statsMap[category] = {
+        category,
+        goals: 0,
+        achievements: 0
       };
-    })
-  );
+    }
 
-  return stats;
+    statsMap[category].goals += 1;
+    if (task.isCompleted === "complete") {
+      statsMap[category].achievements += 1;
+    }
+  });
+
+  return Object.values(statsMap); // Convert object to array
 };

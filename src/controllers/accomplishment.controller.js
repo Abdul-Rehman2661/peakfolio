@@ -13,15 +13,14 @@ export const createAccomplishment = async (req, res) => {
       try {
         req.body.customStats = JSON.parse(req.body.customStats);
       } catch (e) {
-        return serverErrorResponse(res, "Invalid JSON in customStats");
+        return serverErrorResponse(res, messages.customStats);
       }
     }
 
     const accomplishment = await createAccomplishmentService(req, attachments);
-    return successResponse(res, messages.created, accomplishment);
+    return successResponse(res, messages.ok, accomplishment);
   } catch (error) {
-    console.error("Accomplishment Creation Error:", error);
-    return serverErrorResponse(res, error.message);
+    return serverErrorResponse(res, messages.serverError);
   }
 };
 
@@ -34,7 +33,7 @@ export const updateAccomplishment = async (req, res) => {
         try {
           req.body.customStats = JSON.parse(req.body.customStats);
         } catch (err) {
-          return serverErrorResponse(res, "Invalid format for customStats");
+          return serverErrorResponse(res, messages.customStats);
         }
       }
   
@@ -45,11 +44,11 @@ export const updateAccomplishment = async (req, res) => {
       const attachments = files.map((file) => `/uploads/${file.filename}`);
   
       const updated = await updateAccomplishmentService(id, value, attachments);
-      if (!updated) return serverErrorResponse(res, "Accomplishment not found");
+      if (!updated) return serverErrorResponse(res, messages.NotFound);
   
-      return successResponse(res, messages.updated, updated);
+      return successResponse(res, messages.updateSuccess, updated);
     } catch (error) {
       console.error("Update Error:", error);
-      return serverErrorResponse(res, error.message);
+      return serverErrorResponse(res, messages.serverError);
     }
   };

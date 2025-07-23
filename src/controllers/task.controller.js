@@ -6,7 +6,7 @@ import {
 } from "../services/task.service.js";
 import {
   createTaskValidation,
-  updateTaskValidation,
+  filterTaskValidation,
 } from "../validation/task.validation.js";
 import Task from "../models/task.model.js";
 import messages from "../utilities/messages.js";
@@ -14,6 +14,7 @@ import {
   successResponse,
   serverErrorResponse,
   authorizationErrorResponse,
+  validationErrorResponse
 } from "../utilities/response.js";
 
 export const createTask = async (req, res) => {
@@ -23,14 +24,30 @@ export const createTask = async (req, res) => {
       return authorizationErrorResponse(res, messages.taskNotFound);
     }
 
-    const task = await createTaskService(req.body, userId, req.file);
+    const body = { ...req.body };
+
+    if (body.customStats) {
+      try {
+        if (typeof body.customStats === "string") {
+          body.customStats = JSON.parse(body.customStats);
+        }
+      } catch (e) {
+        return validationErrorResponse(res, [
+          {
+            field: "customStats",
+            message: "Invalid JSON format in customStats",
+          },
+        ]);
+      }
+    }
+
+    const task = await createTaskService(body, userId, req.file);
     return successResponse(res, messages.ok, task);
   } catch (error) {
     console.error("Error creating task:", error);
     return serverErrorResponse(res, error);
   }
 };
-
 
 export const updateTask = async (req, res) => {
   try {
@@ -82,16 +99,21 @@ export const filterTasks = async (req, res) => {
       return authorizationErrorResponse(res, messages.taskNotFound);
     }
 
+    const { error } = filterTaskValidation(req.query);
+    if (error) {
+      return validationErrorResponse(res, error.details);
+    }
+
     const filters = {
-      isImportant: req.query.isImportant,
       isCompleted: req.query.isCompleted,
+      isImportant: req.query.isImportant,
       time: req.query.time,
     };
 
     const tasks = await getFilteredTasks(userId, filters);
     return successResponse(res, messages.ok, tasks);
   } catch (error) {
-    console.error("Error filtering tasks:", error);
+    console.error("Filter Task Error:", error);
     return serverErrorResponse(res, error);
   }
 };

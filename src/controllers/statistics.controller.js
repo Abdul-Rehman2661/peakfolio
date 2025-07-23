@@ -12,6 +12,6 @@ export const getTaskStatistics = async (req, res) => {
 
     return successResponse(res, messages.ok, stats);
   } catch (error) {
-    return serverErrorResponse(res, error);
+    return serverErrorResponse(res, messages.GetStatsError);
   }
 };

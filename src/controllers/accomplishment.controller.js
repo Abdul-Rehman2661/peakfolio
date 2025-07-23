@@ -20,7 +20,7 @@ export const createAccomplishment = async (req, res) => {
     const accomplishment = await createAccomplishmentService(req, attachments);
     return successResponse(res, messages.ok, accomplishment);
   } catch (error) {
-    return serverErrorResponse(res, messages.serverError);
+    return serverErrorResponse(res, messages.AccomplishmentErr);
   }
 };
 
@@ -49,6 +49,6 @@ export const updateAccomplishment = async (req, res) => {
       return successResponse(res, messages.updateSuccess, updated);
     } catch (error) {
       console.error("Update Error:", error);
-      return serverErrorResponse(res, messages.serverError);
+      return serverErrorResponse(res, messages.AccomplishmentUpdateErr);
     }
   };

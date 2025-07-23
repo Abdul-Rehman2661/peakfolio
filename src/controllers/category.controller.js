@@ -9,6 +9,6 @@ export const getCategoryStatsController = async (req, res) => {
     return successResponse(res, messages.ok, data);
   } catch (error) {
     console.error(error);
-    return serverErrorResponse(res, messages.serverError);
+    return serverErrorResponse(res, messages.CategoryErr);
   }
 };

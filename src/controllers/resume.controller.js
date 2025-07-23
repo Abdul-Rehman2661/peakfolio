@@ -23,6 +23,6 @@ export const generateResume = async (req, res) => {
 
     return successResponse(res, messages.success, { resume: markdown });
   } catch (error) {
-    return serverErrorResponse(res, error);
+    return serverErrorResponse(res, messages.GenerateResumeErr);
   }
 };

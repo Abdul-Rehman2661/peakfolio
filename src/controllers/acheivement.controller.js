@@ -27,7 +27,7 @@ import {
       return successResponse(res, messages.created, achievement);
     } catch (error) {
       console.error("CREATE ERROR:", error);
-      return serverErrorResponse(res, serverError);
+      return serverErrorResponse(res, messages.CreateAcheivementErr);
     }
   };
   
@@ -36,7 +36,7 @@ import {
       const achievements = await getAchievementsService(req.user._id);
       return successResponse(res, messages.ok, achievements);
     } catch (error) {
-      return serverErrorResponse(res, serverError);
+      return serverErrorResponse(res, messages.GetAcheivementErr);
     }
   };
   
@@ -46,7 +46,7 @@ import {
       if (!achievement) return serverErrorResponse(res, messages.NotFound);
       return successResponse(res, messages.ok, achievement);
     } catch (error) {
-      return serverErrorResponse(res, serverError);
+      return serverErrorResponse(res, messages.GetAcheivementById);
     }
   };
   
@@ -56,7 +56,7 @@ import {
       if (!updated) return serverErrorResponse(res, messages.NotFound);
       return successResponse(res, messages.updateSuccess, updated);
     } catch (error) {
-      return serverErrorResponse(res, serverError);
+      return serverErrorResponse(res, messages.UpdateAchivementErr);
     }
   };
   
@@ -66,7 +66,7 @@ import {
       if (!deleted) return serverErrorResponse(res, messages.NotFound);
       return successResponse(res, messages.deleteSuccess);
     } catch (error) {
-      return serverErrorResponse(res, serverError);
+      return serverErrorResponse(res, messages.DeleteAchievement);
     }
   };
   

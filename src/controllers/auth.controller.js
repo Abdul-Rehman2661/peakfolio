@@ -49,7 +49,7 @@ export const signup = async (req, res) => {
       fullName: newUser.fullName,
     });
   } catch (err) {
-    return serverErrorResponse(res, err);
+    return serverErrorResponse(res, messages.SignUpErr);
   }
 };
 
@@ -78,7 +78,7 @@ export const login = async (req, res) => {
       cards: user.cards,
     });
   } catch (error) {
-    return serverErrorResponse(res, error);
+    return serverErrorResponse(res, messages.logInErr);
   }
 };
 
@@ -87,7 +87,7 @@ export const getAllUsers = async (req, res) => {
     const users = await getAllUsersService();
     return successResponse(res, messages.ok, users);
   } catch (error) {
-    return serverErrorResponse(res, error);
+    return serverErrorResponse(res, GetAllUserErr);
   }
 }
 
@@ -101,7 +101,7 @@ export const getLoggedInUser = async (req, res) => {
 
     return successResponse(res, messages.ok, user);
   } catch (error) {
-    return serverErrorResponse(res, error);
+    return serverErrorResponse(res, messages.GetLoggedInUserErr);
   }
 };
 
@@ -117,7 +117,7 @@ export const updateUser = async (req, res) => {
 
     return successResponse(res, messages.updateSuccess, { user: updatedUser });
   } catch (error) {
-    return serverErrorResponse(res, error); 
+    return serverErrorResponse(res, messages.UpdateUserErr); 
   }
 };
 
@@ -126,7 +126,7 @@ export const logout = (req, res) => {
     res.cookie("jwt", "", { maxAge: 0 });
     return successResponse(res, messages.logout);
   } catch (error) {
-    return serverErrorResponse(res, error); 
+    return serverErrorResponse(res, messages.logOutErr); 
   }
 };
 

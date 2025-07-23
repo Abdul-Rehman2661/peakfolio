@@ -45,7 +45,7 @@ export const createTask = async (req, res) => {
     return successResponse(res, messages.ok, task);
   } catch (error) {
     console.error("Error creating task:", error);
-    return serverErrorResponse(res, error);
+    return serverErrorResponse(res, messages.CreatTaskErr);
   }
 };
 
@@ -60,13 +60,12 @@ export const updateTask = async (req, res) => {
     const updatedTask = await updateTaskService(taskId, req.body, userId);
 
     if (!updatedTask) {
-      return res.status(404).json({ message: "Task not found or unauthorized" });
+     return notFoundResponse(res, messages.NotFound);
     }
 
     return successResponse(res, messages.ok, updatedTask);
   } catch (error) {
-    console.error("Error updating task:", error);
-    return serverErrorResponse(res, error);
+    return serverErrorResponse(res, messages.UpdateTaskErr);
   }
 };
 
@@ -76,19 +75,18 @@ export const deleteTask = async (req, res) => {
     const taskId = req.params.id;
 
     if (!userId) {
-      return authorizationErrorResponse(res, messages.taskNotFound);
+      return authorizationErrorResponse(res, messages.NotFound);
     }
 
     const deleted = await deleteTaskService(taskId, userId);
 
     if (!deleted) {
-      return authorizationErrorResponse(res, messages.taskNotFound);
+      return authorizationErrorResponse(res, messages.NotFound);
     }
 
-    return successResponse(res, messages.ok, { message: "Task deleted successfully." });
+    return successResponse(res, messages.Deletetask);
   } catch (error) {
-    console.error("Error deleting task:", error);
-    return serverErrorResponse(res, error);
+    return serverErrorResponse(res, messages.Deletetask);
   }
 };
 
@@ -113,7 +111,6 @@ export const filterTasks = async (req, res) => {
     const tasks = await getFilteredTasks(userId, filters);
     return successResponse(res, messages.ok, tasks);
   } catch (error) {
-    console.error("Filter Task Error:", error);
-    return serverErrorResponse(res, error);
+    return serverErrorResponse(res, messages.FilterTaskErr);
   }
 };

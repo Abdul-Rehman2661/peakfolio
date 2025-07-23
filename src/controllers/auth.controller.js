@@ -19,7 +19,7 @@ import {
   validationErrorResponse,
   authorizationErrorResponse
 } from "../utilities/response.js";
-
+import { createStripeCustomerService } from "../services/payment.service.js";
 
 export const signup = async (req, res) => {
   const userData = { ...req.body };
@@ -41,17 +41,25 @@ export const signup = async (req, res) => {
 
     const newUser = await createUser(userData);
 
+    const stripeCustomer = await createStripeCustomerService(newUser.email, newUser.fullName);
+
+    newUser.stripeCustomerId = stripeCustomer.id;
+    await newUser.save();
+
     generateToken(newUser._id, newUser.role, res);
 
     return successResponse(res, messages.userRegister, {
       _id: newUser._id,
       email: newUser.email,
       fullName: newUser.fullName,
+      stripeCustomerId: newUser.stripeCustomerId,
     });
   } catch (err) {
-    return serverErrorResponse(res, err);
+    console.error("Signup error:", err);
+    return serverErrorResponse(res, messages.SignUpErr);
   }
 };
+
 
 export const login = async (req, res) => {
   const credentials = { ...req.body };
@@ -78,7 +86,7 @@ export const login = async (req, res) => {
       cards: user.cards,
     });
   } catch (error) {
-    return serverErrorResponse(res, error);
+    return serverErrorResponse(res, messages.logInErr);
   }
 };
 
@@ -87,7 +95,7 @@ export const getAllUsers = async (req, res) => {
     const users = await getAllUsersService();
     return successResponse(res, messages.ok, users);
   } catch (error) {
-    return serverErrorResponse(res, error);
+    return serverErrorResponse(res, GetAllUserErr);
   }
 }
 
@@ -101,7 +109,7 @@ export const getLoggedInUser = async (req, res) => {
 
     return successResponse(res, messages.ok, user);
   } catch (error) {
-    return serverErrorResponse(res, error);
+    return serverErrorResponse(res, messages.GetLoggedInUserErr);
   }
 };
 
@@ -117,7 +125,7 @@ export const updateUser = async (req, res) => {
 
     return successResponse(res, messages.updateSuccess, { user: updatedUser });
   } catch (error) {
-    return serverErrorResponse(res, error); 
+    return serverErrorResponse(res, messages.UpdateUserErr); 
   }
 };
 
@@ -126,7 +134,7 @@ export const logout = (req, res) => {
     res.cookie("jwt", "", { maxAge: 0 });
     return successResponse(res, messages.logout);
   } catch (error) {
-    return serverErrorResponse(res, error); 
+    return serverErrorResponse(res, messages.logOutErr); 
   }
 };
 

@@ -1,5 +1,9 @@
 import Task from "../models/task.model.js";
+import { updateCategoryStats } from "../utilities/updateCategory.js";
+import { addActivity } from "../services/recentActivity.service.js";
 import dayjs from "dayjs";
+import path from "path"
+import fs from "fs"
 
 export const createTaskService = async (taskBody, userId, file) => {
   const taskData = {
@@ -13,6 +17,16 @@ export const createTaskService = async (taskBody, userId, file) => {
 
   const task = new Task(taskData);
   await task.save();
+
+  await addActivity(userId, "Task Completed", `You completed task '${task.title}'`);
+
+  const isComplete = task.isCompleted === "Complete";
+
+  await updateCategoryStats({
+    categoryId: task.category,
+    incGoal: 1,
+    incAchievement: isComplete ? 1 : 0
+  });
   return task;
 };
 
@@ -51,19 +65,23 @@ export const deleteTaskService = async (taskId, userId) => {
   return true;
 };
 
+
 export const getFilteredTasks = async (userId, filters) => {
   const query = { user: userId };
 
-  if (filters.isImportant !== undefined) {
+  // isCompleted: 'All' | 'Pending' | 'Complete'
+  if (filters.isCompleted && filters.isCompleted !== "All") {
+    query.isCompleted = filters.isCompleted;
+  }
+
+  // isImportant: 'All' | 'true'
+  if (filters.isImportant && filters.isImportant !== "All") {
     query.isImportant = filters.isImportant === "true";
   }
 
-  if (filters.isCompleted !== undefined) {
-    query.isCompleted = filters.isCompleted === "true";
-  }
+  // time: 'recent' | 'month' | 'year' | 'all'
   const now = dayjs();
-
-  switch (filters.time) {
+  switch ((filters.time || "").toLowerCase()) {
     case "recent":
       query.createdAt = { $gte: now.subtract(7, "day").toDate() };
       break;
@@ -81,6 +99,7 @@ export const getFilteredTasks = async (userId, filters) => {
       break;
     case "all":
     default:
+      // no filter on createdAt
       break;
   }
 
@@ -89,6 +108,11 @@ export const getFilteredTasks = async (userId, filters) => {
 
 export const countUserTasks = async (userId, status) => {
   const baseFilter = { user: userId };
-  if (status === true || status === false) baseFilter.isCompleted = status;
+  if (status === 'Pending' || status === 'Complete') {
+    baseFilter.isCompleted = status;
+  }
+  
   return await Task.countDocuments(baseFilter);
 };
+
+

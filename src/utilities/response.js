@@ -15,7 +15,6 @@ export const successResponse = (res, message, data, token) => {
   res.status(StatusCodes.OK).send(response);
 };
 
-
 export const serverErrorResponse = (res, error) => {
   res.status(StatusCodes.INTERNAL_SERVER_ERROR).send({
     success: false,

@@ -1,9 +1,16 @@
+// routes/resumeRoutes.js
 import express from "express";
-import { generateResumeController } from "../controllers/resume10$.controller.js";
-import { validateGenerateResume } from "../validation/resume10$.validation.js";
+import upload from "../middlewares/Upload.middleware.js"
+import { uploadResume }  from "../controllers/resume10$.controller.js"
 
 const router = express.Router();
 
-router.post("/generate", validateGenerateResume, generateResumeController);
-
+export const routes = (req, res) => {
+  
+router.post(
+  '/convert',
+  upload.single('resume'),
+  uploadResume
+);
+}
 export default router;

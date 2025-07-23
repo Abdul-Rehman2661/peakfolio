@@ -1,7 +1,9 @@
 
+
 const messages = {
     ok: "success",
     userRegister: "Your Request Has Been sent for Approval",
+    created: "Created Successfully",
     QuoteAdded: "Quote added successfully",
     NotFound: "Record Not Found",
     NotApproved: "Your Account Has Not Been Approved Till Yet",
@@ -42,7 +44,42 @@ const messages = {
     featureCreated: "Premium feature added successfully",
     templateAdded: "Resume template added successfully",
     resumeGenerated: "Resume generated successfully",
-
+    customStats: "Invalid JSON in customStats",
+    AccomplishmentErr : "Error in Create Accomplishment",
+    AccomplishmentUpdateErr: "Error in Accomplishment Update",
+    CreateAcheivementErr: "Error in Create Acheiment",
+    GetAcheivementErr: "Error in get Acheivement",
+    GetAcheivementById: "Error in Get Acheivement by Id",
+    UpdateAchivementErr: "Error in Update Acheivement",
+    DeleteAchievement: "Error in Delete Acheivement",
+    SignUpErr: "Error in SignUp",
+    logInErr: "Error in Login",
+    GetAllUserErr: "Error in Get All user, User not fetch Successfully",
+    GetLoggedInUserErr: "Error in getLoggedInUser, User not fetch Successfully",
+    UpdateUserErr: "Error in User Update, User not Update Successfully",
+    logOutErr: "Error in User logOut",
+    CategoryErr: "Error in Get Category Stats",
+    stripeCus:"Stripe Customer Created Successfully",
+    stripeCusErr: "Error in Creating Stripe Customer",
+    attachCardErr: "Error in Card Attach, Card Attach not Successfully",
+    setDefaultCardErr: "Error in Set Default Card",
+    DownloafResumeErr: "Error in Download Resume",
+    AddPremiumFeatureErr: "Premium Feature Not added Successfully",
+    GetPremiumFeatureErr: "Error in Get Premium Feature",
+    GetRecentActErr: "Error in Get recent Actitvity",
+    GenerateResumeErr: "Error in Generate Resume",
+    GetStatsError: "Eoor in get statistics, Goals, Acheivement and Category not Fetch Properly from DB",
+    CreatTaskErr: "Error in Task Creating",
+    UpdateTaskErr: "Error in Update Task",
+    Deletetask: "Task Deleted Successfully",
+    Deletetask: "Error in Deleting Task",
+    FilterTaskErr: "Error In Filter Task",
+    UPLOAD_SUCCESS: "Resume uploaded and processed successfully",
+    UPLOAD_FAILED: "Failed to process resume",
+    INVALID_FILE: "Please upload a valid PDF file",
+    TEMPLATE_REQUIRED: "Template selection is required",
+    FILE_REQUIRED: "PDF file is required",
+    PROCESSING_ERROR: "Error processing resume with OpenRouter"
   };
 
   export default messages;

@@ -18,7 +18,7 @@ import {
       const feature = await createPremiumFeature(value);
       return successResponse(res, messages.featureCreated, feature);
     } catch (err) {
-      return serverErrorResponse(res, messages.serverError, err.message);
+      return serverErrorResponse(res, messages.AddPremiumFeatureErr, err.message);
     }
   };
   
@@ -27,7 +27,7 @@ import {
       const features = await getAllActivePremiumFeatures();
       return successResponse(res, messages.ok, features);
     } catch (err) {
-      return serverErrorResponse(res, messages.serverError, err.message);
+      return serverErrorResponse(res, messages.GetPremiumFeatureErr, err.message);
     }
   };
   
@@ -38,7 +38,7 @@ import {
   
       return successResponse(res, messages.ok, feature);
     } catch (err) {
-      return errorResponse(res, messages.serverError, err.message);
+      return errorResponse(res, messages.GetPremiumFeatureErr, err.message);
     }
   };
   

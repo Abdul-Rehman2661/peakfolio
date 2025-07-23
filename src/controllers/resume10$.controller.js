@@ -1,23 +1,30 @@
-import { generateResumeWithTemplate } from "../services/resume10$.service.js";
-import { successResponse, serverErrorResponse } from "../utilities/response.js";
-import {extractTextFromResume} from "../utilities/extractTextFromResume.js"
-import messages from "../utilities/messages.js";
+import { validationErrorResponse } from "../utilities/response.js";
+import { validateResumeInput} from "../validation/resume10$.validation.js"
+import ResumeService from "../services/resume10$.service.js"
 
-export const generateResumeController = async (req, res) => {
+const resumeService = new ResumeService(process.env.OPENAI_API_KEY);
+
+export const uploadResume = async (req, res) => {
   try {
-    const fileBuffer = req.file.buffer;
-    const fileName = req.file.originalname;
-    const selectedTemplate = req.body.template;
-
-    const extractedText = await extractTextFromResume(fileBuffer, fileName);
-    const aiFormatted = await generateResumeWithTemplate(extractedText, selectedTemplate);
-    const pdf = await convertResumeToPDF(aiFormatted);
-
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `attachment; filename=resume.pdf`);
-    res.send(pdf);
-  } catch (err) {
-    console.error(err);
-    serverErrorResponse(res, err.message || "Failed to generate resume");
+    const { template } = req.body;
+    const { file } = req;
+    
+    // Validate input - fixed to use validateResumeInput instead of validationErrorResponse
+    const { errors, isValid } = validateResumeInput(file, template);
+    if (!isValid) {
+      return responses.error(res, errors);
+    }
+    
+    // Process resume
+    const convertedResume = await resumeService.processResume(file, template);
+    
+    // Return success response
+    return responses.success(res, RESUME.UPLOAD_SUCCESS, { convertedResume });
+  } catch (error) {
+    console.error('Resume processing error:', error);
+    if (error.message === RESUME.PROCESSING_ERROR) {
+      return responses.error(res, error.message, 500);
+    }
+    return responses.serverError(res);
   }
 };

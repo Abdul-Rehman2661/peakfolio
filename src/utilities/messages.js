@@ -73,7 +73,13 @@ const messages = {
     UpdateTaskErr: "Error in Update Task",
     Deletetask: "Task Deleted Successfully",
     Deletetask: "Error in Deleting Task",
-    FilterTaskErr: "Error In Filter Task"
+    FilterTaskErr: "Error In Filter Task",
+    UPLOAD_SUCCESS: "Resume uploaded and processed successfully",
+    UPLOAD_FAILED: "Failed to process resume",
+    INVALID_FILE: "Please upload a valid PDF file",
+    TEMPLATE_REQUIRED: "Template selection is required",
+    FILE_REQUIRED: "PDF file is required",
+    PROCESSING_ERROR: "Error processing resume with OpenRouter"
   };
 
   export default messages;

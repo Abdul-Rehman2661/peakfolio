@@ -1,8 +1,9 @@
 import Stripe from "stripe";
 import Card from "../models/card.model.js";
 import User from "../models/user.model.js";
+import Resume from "../models/resume.model.js"
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const createCustomer = async (email, name) => {
   const user = await User.findOne({ email });
@@ -75,4 +76,52 @@ export const chargeCustomer = async (userId, customerId, amount = 200) => {
   });
 
   return paymentIntent;
+};
+
+export const createResumePaymentIntent = async (userId, fileId) => {
+  const user = await User.findById(userId).populate("defaultCard");
+  
+  if (!user) {
+    throw new Error("User not found ");
+  }
+  
+  if (!user.stripeCustomerId) {
+    throw new Error("No Stripe customer ID - create customer first");
+  }
+
+  if (!user.defaultCard) {
+    throw new Error("No default card - identical to $2 payment check");
+  }
+
+  // Match the $2 payment intent creation
+  const paymentIntent = await stripe.paymentIntents.create({
+    amount: 1000, // $10 instead of $2
+    currency: "usd",
+    customer: user.stripeCustomerId,
+    payment_method: user.defaultCard.stripePaymentMethodId,
+    off_session: true,
+    confirm: true,
+    metadata: { 
+      userId: userId.toString(), // Ensure string format matches
+      fileId,
+      purpose: "resume_download" 
+    }
+  });
+
+  return paymentIntent;
+};
+
+export const verifyResumePayment = async (paymentIntentId) => {
+  const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+  
+  if (paymentIntent.status !== "succeeded") {
+    throw new Error("Payment not completed");
+  }
+
+  return {
+    success: true,
+    userId: paymentIntent.metadata.userId,
+    fileId: paymentIntent.metadata.fileId,
+    amount: paymentIntent.amount / 100
+  };
 };

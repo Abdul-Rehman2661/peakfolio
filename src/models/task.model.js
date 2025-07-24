@@ -1,57 +1,28 @@
 import mongoose from "mongoose";
 
-const customStatSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: true,
-  },
-  value: {
-    type: String,
-    required: true,
-  },
+const taskSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  title: { type: String, required: true, trim: true },
+  // ... other task fields ...
+}, { timestamps: true });
+
+// Middleware to handle goal increments
+taskSchema.post('save', async function(doc) {
+  try {
+    const Category = mongoose.model('Category');
+    
+    // Find matching categories (case-insensitive)
+    await Category.updateMany(
+      {
+        name: { $regex: new RegExp(`^${doc.title}$`, 'i') },
+        userId: doc.user
+      },
+      { $inc: { goals: 1 } }
+    );
+    
+  } catch (err) {
+    console.error('Error updating category goals:', err);
+  }
 });
 
-const taskSchema = new mongoose.Schema(
-  {
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-    category: {
-      type: String,
-      default: "Uncategorized",
-    },
-    
-    
-    title: {
-      type: String,
-      required: true,
-      enum: ["Career", "Education", "Travel", "Health", "Finance", "Other"], 
-    },
-    isImportant: {
-      type: Boolean,
-      default: false,
-    },
-    description: {
-      type: String,
-    },
-    isCompleted: {
-      type: String,
-      enum: ['pending', 'complete'],
-      default: 'Pending',
-    },
-    
-    privateNote: {
-      type: String,
-    },
-    customStats: [customStatSchema],
-    attachment: {
-      type: String, 
-    },
-  },
-  { timestamps: true }
-);
-
-const Task = mongoose.model("Task", taskSchema);
-export default Task;
+export default mongoose.model('Task', taskSchema);

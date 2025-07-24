@@ -7,27 +7,60 @@ import {
   } from "../services/acheivement.service.js";
   import { successResponse, serverErrorResponse } from "../utilities/response.js";
   import messages from "../utilities/messages.js";
+  import Category from "../models/category.model.js";
+  import Achievement  from "../models/acheivement.model.js";
   
   
   export const createAchievement = async (req, res) => {
     try {
+      const userId = req.user?.userId;
+      if (!userId) {
+        return serverErrorResponse(res, 401, messages.unauthorized);
+      }
   
-      if (req.body.customStats && typeof req.body.customStats === 'string') {
+      const {
+        title,
+        description,
+        date,
+        isCompleted,
+        customStats,
+        ...rest
+      } = req.body;
+  
+      // Parse customStats safely if needed
+      let parsedStats = customStats;
+      if (typeof customStats === "string") {
         try {
-          req.body.customStats = JSON.parse(req.body.customStats);
-        } catch (err) {
-          return serverErrorResponse(res, messages.customStats);
+          parsedStats = JSON.parse(customStats);
+        } catch (e) {
+          return serverErrorResponse(res, 400, "Invalid customStats format");
         }
       }
   
-      const files = req.files || [];
-      const attachments = files.map(file => `/uploads/${file.filename}`);
+      const newAchievement = new Achievement({
+        user: userId,
+        title,
+        description,
+        date,
+        isCompleted,
+        customStats: parsedStats,
+        ...rest,
+      });
   
-      const achievement = await createAchievementService(req, attachments);
-      return successResponse(res, messages.created, achievement);
+      const savedAchievement = await newAchievement.save();
+  
+      // 🔍 Find matching category by name and user
+      const matchedCategory = await Category.findOne({ name: title, userId });
+    if (matchedCategory) {
+      matchedCategory.goals += 1;
+      if (isCompleted) matchedCategory.achievements += 1;
+      await matchedCategory.save();
+    }
+  
+      return successResponse(res, messages.created, savedAchievement);
     } catch (error) {
-      console.error("CREATE ERROR:", error);
-      return serverErrorResponse(res, messages.CreateAcheivementErr);
+      console.error("❌ Error creating achievement:", error);
+      return serverErrorResponse(res, 500, "Internal server error");
     }
   };
   

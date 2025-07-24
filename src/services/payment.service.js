@@ -1,5 +1,8 @@
 import * as stripeService from "../lib/stripe.js";
+import Stripe from "stripe";
+import Card from "../models/card.model.js";
 import User from "../models/user.model.js";
+import Resume from "../models/resume.model.js";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -32,3 +35,6 @@ export const downloadResumePDFService = async (userId, res) => {
   res.download(resumePath, "resume.pdf");
   return true;
 };
+
+// Extend your existing Stripe service
+

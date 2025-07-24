@@ -1,5 +1,3 @@
-
-
 const messages = {
     ok: "success",
     userRegister: "Your Request Has Been sent for Approval",
@@ -74,12 +72,14 @@ const messages = {
     Deletetask: "Task Deleted Successfully",
     Deletetask: "Error in Deleting Task",
     FilterTaskErr: "Error In Filter Task",
-    UPLOAD_SUCCESS: "Resume uploaded and processed successfully",
-    UPLOAD_FAILED: "Failed to process resume",
-    INVALID_FILE: "Please upload a valid PDF file",
-    TEMPLATE_REQUIRED: "Template selection is required",
-    FILE_REQUIRED: "PDF file is required",
-    PROCESSING_ERROR: "Error processing resume with OpenRouter"
+    resumeGenerated: "Resume generated successfully",
+    invalidRequest: "Resume file or template is missing",
+    serverError: "Something went wrong. Please try again",
+    serverError: "Internal server error",
+    categoryCreated: "Category created successfully",
+    categoryUpdated: "Category updated successfully",
+    categoryDeleted: "Category deleted successfully",
+    categoryNotFound: "Category not found",
   };
 
   export default messages;

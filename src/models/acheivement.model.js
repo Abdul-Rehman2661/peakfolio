@@ -1,39 +1,27 @@
 import mongoose from "mongoose";
 
-const customStatSchema = new mongoose.Schema(
-  {
-    label: String,
-    value: mongoose.Schema.Types.Mixed,
-  },
-  { _id: false }
-);
+const achievementSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  title: { type: String, required: true, trim: true },
+  // ... other achievement fields ...
+}, { timestamps: true });
 
-const achievementSchema = new mongoose.Schema(
-  {
-    title: {
-      type: String,
-      required: true,
-    },
-    category: {
-      type: String,
-    },
-    description: {
-      type: String,
-    },
-    important: {
-      type: Boolean,
-      default: false,
-    },
-    isCompleted: { type: Boolean, default: false },
-    completionDate: { type: Date },
-    privateNotes: {
-      type: String,
-    },
-    customStats: [customStatSchema],
-    attachments: [{ type: String }],
-    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-  },
-  { timestamps: true }
-);
+// Middleware to handle achievement increments
+achievementSchema.post('save', async function(doc) {
+  try {
+    const Category = mongoose.model('Category');
+    
+    await Category.updateMany(
+      {
+        name: { $regex: new RegExp(`^${doc.title}$`, 'i') },
+        userId: doc.user
+      },
+      { $inc: { achievements: 1 } }
+    );
+    
+  } catch (err) {
+    console.error('Error updating category achievements:', err);
+  }
+});
 
-export default mongoose.model("Achievement", achievementSchema);
+export default mongoose.model('Achievement', achievementSchema);

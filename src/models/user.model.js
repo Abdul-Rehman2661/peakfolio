@@ -65,17 +65,11 @@ const userSchema = new mongoose.Schema(
         default: true, 
       },
     },
-    cards: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Card"
-      }
-    ],
-    defaultCard: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Card",
-      default: null
-    },
+    stripeCustomerId: String, // Ensure this exists
+    cards: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Card' }],
+    defaultCard: { type: mongoose.Schema.Types.ObjectId, ref: 'Card' },
+  
+    
     stripeCustomerId: {
       type: String,
     },

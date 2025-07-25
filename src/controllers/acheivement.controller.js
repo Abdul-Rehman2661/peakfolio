@@ -60,8 +60,7 @@ import {
       return errorResponse(res, messages.serverError);
     }
   };
-  
-  
+
   export const getAllAchievements = async (req, res) => {
     try {
       const achievements = await getAchievementsService(req.user._id);

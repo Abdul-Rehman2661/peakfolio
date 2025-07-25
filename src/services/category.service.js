@@ -5,6 +5,7 @@ export const createCategoryService = async (data, userId) => {
   return await newCategory.save();
 };
 
+
 export const updateCategory = async (categoryId, newName) => {
   return await Category.findByIdAndUpdate(
     categoryId,

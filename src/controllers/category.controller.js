@@ -3,16 +3,22 @@ import { successResponse, serverErrorResponse } from "../utilities/response.js";
 import messages from "../utilities/messages.js";
 import Category from "../models/category.model.js"
 
+
 export const createCategory = async (req, res) => {
   try {
+    console.log("BODY:", req.body); // check if body is being sent properly
+
     const userId = req.user?.userId;
-    const userName = req.user?.name;
-    const category = await categoryService.createCategoryService(req.body.name, userId, userName);
+    const category = await categoryService.createCategoryService(req.body, userId);
+
     return successResponse(res, messages.categoryCreated, category);
   } catch (error) {
     return serverErrorResponse(res, error.message);
   }
 };
+
+
+
 
 export const updateCategory = async (req, res) => {
   try {

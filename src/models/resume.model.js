@@ -17,7 +17,7 @@ const resumeSchema = new mongoose.Schema(
       type: String,
     },
     convertedFilePath: {
-      type: String, // e.g., "uploads/converted/<fileId>.pdf"
+      type: String,
     },
     status: {
       type: String,
@@ -39,7 +39,7 @@ const resumeSchema = new mongoose.Schema(
     paidAt: { type: Date, default: Date.now },
   },
   {
-    timestamps: true, // Adds createdAt and updatedAt fields
+    timestamps: true, 
   }
 );
 

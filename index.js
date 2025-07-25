@@ -4,14 +4,12 @@ import { connectDB } from "./config/db.js";
 import routes from "./src/routes/index.route.js"; 
 import router from "./src/routes/resume10$.routes.js"
 import bodyParser from 'body-parser';
-import webhookRouter from './src/routes/webhook.routes.js';
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use('/webhook', webhookRouter);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }))

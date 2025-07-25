@@ -4,7 +4,11 @@ import path from 'path';
 import { fileURLToPath } from "url";
 import { v4 as uuidv4 } from 'uuid';
 import { payForResume } from "../services/resume10$.service.js"
+import { generateCoverLetterService } from "../services/resume10$.service.js";
 import { successResponse, serverErrorResponse } from "../utilities/response.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export const uploadResume = async (req, res) => {
   try {
@@ -17,7 +21,6 @@ export const uploadResume = async (req, res) => {
     const filename = `${fileId}${fileExt}`;
     const filePath = path.join('uploads', filename);
 
-    // Move from temp location to permanent storage
     await fs.rename(req.file.path, filePath);
 
     res.status(200).json({
@@ -29,7 +32,6 @@ export const uploadResume = async (req, res) => {
     });
 
   } catch (error) {
-    // Clean up temp file if error occurs
     if (req.file?.path) {
       await fs.unlink(req.file.path).catch(console.error);
     }
@@ -38,16 +40,12 @@ export const uploadResume = async (req, res) => {
 };
 
 export const convertResume = async (fileId, templateId) => {
-  // Verify the file exists first
   const filePath = path.join('uploads', `${fileId}.pdf`);
   try {
     await fs.access(filePath);
   } catch {
     throw new Error('Original file not found - upload may have failed');
   }
-
-  // Your conversion logic here
-  // ...
 
   return {
     status: 'conversion_started',
@@ -95,21 +93,51 @@ export const downloadResume = async (req, res) => {
   try {
     const { fileId } = req.params;
 
-    const filePath = path.join("uploads", `${fileId}.pdf`);
+    const filePath = path.join(__dirname, "..", "uploads", `${fileId}.pdf`);
 
-    // Check if file exists
+    console.log("Checking for file at:", filePath);
+console.log("Uploads folder contains:");
+fs.readdirSync(path.join(__dirname, "..", "uploads")).forEach(file => console.log(" -", file));
+
+
     if (!fs.existsSync(filePath)) {
+      console.error("❌ File not found:", filePath);
       return res.status(404).json({
         success: false,
         message: "Converted resume not found",
       });
     }
 
-    res.download(filePath); 
+    return res.download(filePath, `${fileId}.pdf`); 
   } catch (err) {
     console.error("Download error:", err);
-    res.status(500).json({ success: false, message: "Server error" });
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
   }
 };
+
+
+export const generateCoverLetter = async (req, res) => {
+  try {
+    const { name, jobTitle, companyName, customMessage } = req.body;
+
+    console.log("Incoming Request:", { name, jobTitle, companyName, customMessage });
+
+    if (!name || !jobTitle || !companyName) {
+      return serverErrorResponse(res, 400, "All fields except customMessage are required");
+    }
+
+    const letter = await generateCoverLetterService({ name, jobTitle, companyName, customMessage });
+
+    return successResponse(res, "Cover letter generated", { letter });
+  } catch (err) {
+    console.error("Cover letter generation failed:", err);
+    return serverErrorResponse(res, 500, "Internal server error");
+  }
+};
+
+
 
 

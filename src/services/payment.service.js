@@ -36,5 +36,4 @@ export const downloadResumePDFService = async (userId, res) => {
   return true;
 };
 
-// Extend your existing Stripe service
 

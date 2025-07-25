@@ -4,16 +4,11 @@ import { uploadResume,  startConversion} from '../services/fileService.js';
 import { checkConversionStatus } from '../services/fileService.js'
 import { handleResumePayment, downloadResume } from "../controllers/resume10$.controller.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
-import {
-  initiateDownloadPayment,
-  initiateResumePayment,
-  verifyDownload,
-} from "../controllers/payment.controller.js";
+import { generateCoverLetter } from "../controllers/resume10$.controller.js";
 
 
 const router = express.Router();
 
-// Simple configuration - files go to 'uploads/' directory
 const upload = multer({ 
   dest: 'uploads/'
 });
@@ -31,7 +26,6 @@ router.post('/upload', upload.single('resume'), async (req, res) => {
     }
   });
   
-  // Convert endpoint
   router.post('/convert/:file_id', 
     express.json(), // Handle JSON
     express.urlencoded({ extended: true }), // Handle URL-encoded
@@ -77,7 +71,6 @@ router.post('/upload', upload.single('resume'), async (req, res) => {
     }
   );
   
-  // Status endpoint
   router.get('/status/:file_id', async (req, res) => {
     try {
       const status = await checkConversionStatus(req.params.file_id);
@@ -87,31 +80,10 @@ router.post('/upload', upload.single('resume'), async (req, res) => {
     }
   });
 
-  
 router.post("/pay", authenticate, handleResumePayment);
+router.post("/generate", generateCoverLetter);
 
   
-router.get("/download/:fileId", authenticate, downloadResume);
-  // Payment flow
-  router.post(
-    '/:fileId/payment',
-    express.json(), // Explicit JSON parser
-    authenticate,
-    initiateResumePayment
-  );
-  
-  
-  router.post(
-    "/:fileId/verify",
-    authenticate,
-    verifyDownload
-  );
-  
-  // Download endpoint (protected)
-  router.get(
-    "/:fileId",
-    authenticate,
-    downloadResume
-  );
+
   
   export default router;

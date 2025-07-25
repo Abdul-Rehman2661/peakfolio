@@ -1,35 +1,56 @@
 import Task from "../models/task.model.js";
-import { updateCategoryStats } from "../utilities/updateCategory.js";
+// import { updateCategoryStats } from "../utilities/updateCategory.js";
 import { addActivity } from "../services/recentActivity.service.js";
+import Category from "../models/category.model.js";
 import dayjs from "dayjs";
 import path from "path"
 import fs from "fs"
 
 export const createTaskService = async (taskBody, userId, file) => {
+  const { userId: _remove, ...cleanedBody } = taskBody;
+
+  // ✅ Build task data
   const taskData = {
-    ...taskBody,
+    ...cleanedBody,
     user: userId,
   };
 
   if (file) {
-    taskData.attachment = file.filename; 
+    taskData.attachment = file.filename;
   }
 
+  // ✅ Save task
   const task = new Task(taskData);
   await task.save();
 
+  // ✅ Check completion status
+  const isComplete = task.isCompleted === "complete";
+
+  // ✅ Log activity
   await addActivity(userId, "Task Completed", `You completed task '${task.title}'`);
 
-  const isComplete = task.isCompleted === "Complete";
+ 
 
-  await updateCategoryStats({
-    categoryId: task.category,
-    incGoal: 1,
-    incAchievement: isComplete ? 1 : 0
-  });
   return task;
 };
 
+ // ✅ Update category stats safely
+ export const updateCategoryStats = async ({ categoryId, incGoal, incAchievement }) => {
+  // Debug: Log input
+  console.log("Updating category stats with:", { categoryId, incGoal, incAchievement });
+
+  // Only update known fields
+  await Category.updateOne(
+    { _id: categoryId },
+    {
+      $inc: {
+        goals: incGoal || 0,
+        achievements: incAchievement || 0,
+      },
+    },
+    { upsert: false, strict: true } // ❗ strict = true is default, no need for userId
+  );
+};
 
 export const findTaskById = async (taskId) => {
   return await Task.findById(taskId);

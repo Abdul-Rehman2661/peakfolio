@@ -79,6 +79,10 @@ const messages = {
     categoryCreated: "Category created successfully.",
     categoryUpdated: "Category updated successfully.",
     categoryDeleted: "Category deleted successfully.",
+    fileIdRequired: "fileId is required",
+    alreadyPaid: "You have already paid for this resume.",
+    resumeNotReady: "Resume is not ready for download yet.",
+    paymentSuccess: "Payment successful. Resume ready to download.",
   };
 
   export default messages;

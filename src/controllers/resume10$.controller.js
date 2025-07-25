@@ -1,7 +1,10 @@
 import { uploadResume as uploadResumeService, checkConversionStatus } from '../services/fileService.js';
-import { promises as fs } from 'fs';
+import  fs  from 'fs';
 import path from 'path';
+import { fileURLToPath } from "url";
 import { v4 as uuidv4 } from 'uuid';
+import { payForResume } from "../services/resume10$.service.js"
+import { successResponse, serverErrorResponse } from "../utilities/response.js";
 
 export const uploadResume = async (req, res) => {
   try {
@@ -65,3 +68,48 @@ export const getConversionStatus = async (req, res) => {
     res.status(500).json({ error: error.message || 'Internal server error' });
   }
 };
+
+export const handleResumePayment = async (req, res) => {
+  try {
+    const userId = req.user.userId;
+    const { fileId } = req.body;
+
+    if (!fileId) return serverErrorResponse(res, 400, "fileId is required");
+
+    const result = await payForResume(userId, fileId);
+
+    return successResponse(res, {
+      message: result.alreadyPaid
+        ? "Payment already made. Download available."
+        : "Payment successful. Resume ready to download.",
+      data: { downloadUrl: result.downloadUrl },
+    });
+  } catch (err) {
+    console.error("💥 Error in /resume/pay:", err); // 🐞 log actual error
+    return serverErrorResponse(res, 500, err.message || "Something went wrong");
+  }
+};
+
+
+export const downloadResume = async (req, res) => {
+  try {
+    const { fileId } = req.params;
+
+    const filePath = path.join("uploads", `${fileId}.pdf`);
+
+    // Check if file exists
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({
+        success: false,
+        message: "Converted resume not found",
+      });
+    }
+
+    res.download(filePath); 
+  } catch (err) {
+    console.error("Download error:", err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+

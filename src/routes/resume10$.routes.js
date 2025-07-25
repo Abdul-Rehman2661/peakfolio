@@ -2,13 +2,12 @@ import express from 'express';
 import multer from 'multer';
 import { uploadResume,  startConversion} from '../services/fileService.js';
 import { checkConversionStatus } from '../services/fileService.js'
-
+import { handleResumePayment, downloadResume } from "../controllers/resume10$.controller.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import {
   initiateDownloadPayment,
   initiateResumePayment,
   verifyDownload,
-  downloadResume
 } from "../controllers/payment.controller.js";
 
 
@@ -89,7 +88,10 @@ router.post('/upload', upload.single('resume'), async (req, res) => {
   });
 
   
+router.post("/pay", authenticate, handleResumePayment);
+
   
+router.get("/download/:fileId", authenticate, downloadResume);
   // Payment flow
   router.post(
     '/:fileId/payment',

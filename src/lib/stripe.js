@@ -22,7 +22,6 @@ export const createCustomer = async (email, name) => {
   return customer;
 };
 
-
 export const attachPaymentMethod = async (userId, customerId, paymentMethodId, cardholderName) => {
   await stripe.paymentMethods.attach(paymentMethodId, { customer: customerId });
   const paymentMethod = await stripe.paymentMethods.retrieve(paymentMethodId);

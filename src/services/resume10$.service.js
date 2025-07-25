@@ -1,6 +1,10 @@
 import axios from 'axios';
 import { openRouterConfig } from '../utilities/openRouter.js';
 import fs from 'fs/promises';
+import Resume from "../models/resume.model.js";
+import User from "../models/user.model.js"
+import { chargeCustomer } from "../lib/stripe.js";
+import { checkConversionStatus } from "./fileService.js"; 
 
 export const convertWithOpenRouter = async (filePath, templateId) => {
   try {
@@ -56,4 +60,33 @@ export const convertWithOpenRouter = async (filePath, templateId) => {
     });
     throw new Error(`OpenRouter conversion failed: ${error.response?.data?.message || error.message}`);
   }
+};
+
+export const payForResume = async (userId, fileId) => {
+  const resumeStatus = await checkConversionStatus(fileId);
+
+  if (!resumeStatus || resumeStatus.status !== "completed") {
+    throw new Error("Resume not ready for download");
+  }
+
+  const alreadyPaid = await Resume.findOne({ userId, fileId });
+  if (alreadyPaid) {
+    return { alreadyPaid: true, downloadUrl: resumeStatus.downloadUrl };
+  }
+
+  const user = await User.findById(userId);
+  if (!user?.stripeCustomerId) throw new Error("Stripe customer not found"); 
+  const paymentIntent = await chargeCustomer(userId, user.stripeCustomerId, 1000); // $10 = 1000 cents
+
+  await Resume.create({
+    userId,
+    fileId,
+    amountPaid: 10,
+    paymentIntentId: paymentIntent.id,
+  });
+
+  return {
+    alreadyPaid: false,
+    downloadUrl: resumeStatus.downloadUrl,
+  };
 };

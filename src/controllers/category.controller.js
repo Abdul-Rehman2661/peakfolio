@@ -1,15 +1,17 @@
 import * as categoryService from "../services/category.service.js";
 import { successResponse, serverErrorResponse } from "../utilities/response.js";
 import messages from "../utilities/messages.js";
-import Category from "../models/category.model.js"
-
+import Category from "../models/category.model.js";
 
 export const createCategory = async (req, res) => {
   try {
     console.log("BODY:", req.body); // check if body is being sent properly
 
     const userId = req.user?.userId;
-    const category = await categoryService.createCategoryService(req.body, userId);
+    const category = await categoryService.createCategoryService(
+      req.body,
+      userId
+    );
 
     return successResponse(res, messages.categoryCreated, category);
   } catch (error) {
@@ -17,12 +19,12 @@ export const createCategory = async (req, res) => {
   }
 };
 
-
-
-
 export const updateCategory = async (req, res) => {
   try {
-    const updated = await categoryService.updateCategory(req.params.id, req.body.name);
+    const updated = await categoryService.updateCategory(
+      req.params.id,
+      req.body.name
+    );
     return successResponse(res, messages.categoryUpdated, updated);
   } catch (error) {
     return serverErrorResponse(res, error.message);

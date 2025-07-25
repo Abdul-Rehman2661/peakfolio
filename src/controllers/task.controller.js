@@ -14,7 +14,7 @@ import {
   successResponse,
   serverErrorResponse,
   authorizationErrorResponse,
-  validationErrorResponse
+  validationErrorResponse,
 } from "../utilities/response.js";
 
 export const createTask = async (req, res) => {
@@ -57,10 +57,12 @@ export const updateTask = async (req, res) => {
     }
 
     const taskId = req.params.id;
+    console.log("before service");
     const updatedTask = await updateTaskService(taskId, req.body, userId);
+    console.log("after service");
 
     if (!updatedTask) {
-     return notFoundResponse(res, messages.NotFound);
+      return notFoundResponse(res, messages.NotFound);
     }
 
     return successResponse(res, messages.ok, updatedTask);

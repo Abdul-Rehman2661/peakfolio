@@ -5,7 +5,6 @@ export const createCategoryService = async (data, userId) => {
   return await newCategory.save();
 };
 
-
 export const updateCategory = async (categoryId, newName) => {
   return await Category.findByIdAndUpdate(
     categoryId,
@@ -15,7 +14,7 @@ export const updateCategory = async (categoryId, newName) => {
 };
 
 export const getCategoriesByUser = async (userId) => {
-  return await Category.find({ "user._id": userId }).sort({ createdAt: -1 });
+  return await Category.find({ user: userId }).sort({ createdAt: -1 });
 };
 
 export const deleteCategory = async (categoryId) => {

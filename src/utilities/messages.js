@@ -76,10 +76,9 @@ const messages = {
     invalidRequest: "Resume file or template is missing",
     serverError: "Something went wrong. Please try again",
     serverError: "Internal server error",
-    categoryCreated: "Category created successfully",
-    categoryUpdated: "Category updated successfully",
-    categoryDeleted: "Category deleted successfully",
-    categoryNotFound: "Category not found",
+    categoryCreated: "Category created successfully.",
+    categoryUpdated: "Category updated successfully.",
+    categoryDeleted: "Category deleted successfully.",
   };
 
   export default messages;

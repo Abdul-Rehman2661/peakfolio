@@ -1,68 +1,66 @@
 import {
-    createAchievementService,
+  createAchievementService,
     getAchievementsService,
     getAchievementByIdService,
     updateAchievementService,
     deleteAchievementService
   } from "../services/acheivement.service.js";
-  import { successResponse, serverErrorResponse } from "../utilities/response.js";
+  import { successResponse, serverErrorResponse,badRequestErrorResponse } from "../utilities/response.js";
   import messages from "../utilities/messages.js";
   import Category from "../models/category.model.js";
   import Achievement  from "../models/acheivement.model.js";
-  
-  
+ 
   export const createAchievement = async (req, res) => {
     try {
       const userId = req.user?.userId;
+  
       if (!userId) {
-        return serverErrorResponse(res, 401, messages.unauthorized);
+        return authorizationErrorResponse(res, messages.unauthorized);
       }
   
       const {
         title,
         description,
-        date,
+        important,
         isCompleted,
-        customStats,
-        ...rest
+        completionDate,
+        privateNotes,
+        categoryId,
       } = req.body;
   
-      // Parse customStats safely if needed
-      let parsedStats = customStats;
-      if (typeof customStats === "string") {
+      // ✅ Parse customStats if it's a JSON string
+      let customStats = [];
+      if (req.body.customStats) {
         try {
-          parsedStats = JSON.parse(customStats);
-        } catch (e) {
-          return serverErrorResponse(res, 400, "Invalid customStats format");
+          customStats = JSON.parse(req.body.customStats);
+        } catch (err) {
+          return errorResponse(res, "Invalid customStats JSON format");
         }
       }
   
-      const newAchievement = new Achievement({
-        user: userId,
+      // ✅ Extract file names from multer uploads
+      const attachments = req.files?.map((file) => file.filename) || [];
+  
+      const achievement = await createAchievementService({
         title,
         description,
-        date,
+        important,
         isCompleted,
-        customStats: parsedStats,
-        ...rest,
+        completionDate,
+        privateNotes,
+        customStats,
+        attachments,
+        category: categoryId,
+        user: userId,
       });
   
-      const savedAchievement = await newAchievement.save();
-  
-      // 🔍 Find matching category by name and user
-      const matchedCategory = await Category.findOne({ name: title, userId });
-    if (matchedCategory) {
-      matchedCategory.goals += 1;
-      if (isCompleted) matchedCategory.achievements += 1;
-      await matchedCategory.save();
-    }
-  
-      return successResponse(res, messages.created, savedAchievement);
+      return successResponse(res, messages.achievementCreated, achievement);
     } catch (error) {
-      console.error("❌ Error creating achievement:", error);
-      return serverErrorResponse(res, 500, "Internal server error");
+      console.error("Create Achievement Error:", error);
+      return errorResponse(res, messages.serverError);
     }
   };
+  
   
   export const getAllAchievements = async (req, res) => {
     try {

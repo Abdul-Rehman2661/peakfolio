@@ -1,26 +1,22 @@
-import Task from "../models/task.model.js";
+import Category from "../models/category.model.js";
 
-export const getCategoryStatsService = async (userId) => {
-  const tasks = await Task.find({ user: userId });
+export const createCategoryService = async (data, userId) => {
+  const newCategory = new Category({ ...data, user: userId });
+  return await newCategory.save();
+};
 
-  const statsMap = {};
+export const updateCategory = async (categoryId, newName) => {
+  return await Category.findByIdAndUpdate(
+    categoryId,
+    { name: newName },
+    { new: true }
+  );
+};
 
-  tasks.forEach(task => {
-    const category = task.category || "Uncategorized";
+export const getCategoriesByUser = async (userId) => {
+  return await Category.find({ "user._id": userId }).sort({ createdAt: -1 });
+};
 
-    if (!statsMap[category]) {
-      statsMap[category] = {
-        category,
-        goals: 0,
-        achievements: 0
-      };
-    }
-
-    statsMap[category].goals += 1;
-    if (task.isCompleted === "complete") {
-      statsMap[category].achievements += 1;
-    }
-  });
-
-  return Object.values(statsMap); // Convert object to array
+export const deleteCategory = async (categoryId) => {
+  return await Category.findByIdAndDelete(categoryId);
 };

@@ -1,11 +1,24 @@
 import Achievement from "../models/acheivement.model.js";
+import Category from "../models/category.model.js";
 
-export const createAchievementService = async (req, attachments = []) => {
-    const data = req.body;
-    data.createdBy = req.user._id;
-    data.attachments = attachments;
-    return await Achievement.create(data);
-  };
+export const createAchievementService = async (data) => {
+  const { category: categoryId, user } = data;
+
+  const newAchievement = new Achievement(data);
+  await newAchievement.save();
+
+  const category = await Category.findOne({ _id: categoryId, user });
+
+  if (category) {
+    category.goals += 1;
+    if (newAchievement.isCompleted) {
+      category.achievements += 1;
+    }
+    await category.save();
+  }
+
+  return newAchievement;
+};
 
 export const getAchievementsService = async (userId) => {
   return await Achievement.find({ createdBy: userId });

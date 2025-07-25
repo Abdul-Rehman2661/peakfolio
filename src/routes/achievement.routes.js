@@ -11,7 +11,7 @@ import upload from "../middlewares/multer.js";
 
 const router = express.Router();
 
-router.post("/", authenticate, upload.array("attachments", 5), createAchievement);
+router.post("/create", authenticate, upload.array("attachments", 5), createAchievement);
 
 router.get("/", authenticate, getAllAchievements);
 router.get("/:id", authenticate, getAchievementById);

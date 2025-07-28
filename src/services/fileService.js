@@ -1,18 +1,15 @@
 import { v4 as uuidv4 } from 'uuid';
-import { convertWithOpenRouter } from './resume10$.service.js';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// File storage directories
 const directories = {
   uploads: path.join(__dirname, '..', 'uploads'),
   converted: path.join(__dirname, '..', 'converted')
 };
 
-// Initialize directories
 await Promise.all(
   Object.values(directories).map(dir => 
     fs.mkdir(dir, { recursive: true })
@@ -46,14 +43,13 @@ export const startConversion = async (fileId, templateId) => {
     startedAt: new Date()
   });
 
-  // Simulate conversion process (replace with actual OpenRouter call)
   setTimeout(() => {
     conversionStore.set(fileId, {
       status: 'completed',
       convertedAt: new Date(),
       outputPath: path.join('converted', `${fileId}.pdf`)
     });
-  }, 3000); // 3 second delay for demo
+  }, 3000); 
 
   return { fileId, status: 'conversion_started' };
 };
@@ -82,7 +78,6 @@ export const checkConversionStatus = (fileId) => {
   };
 };
 
-// Helper to update conversion status
 const updateConversionStatus = (fileId, updates) => {
   const current = conversions.get(fileId) || {};
   conversions.set(fileId, { ...current, ...updates });

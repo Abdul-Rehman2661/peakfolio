@@ -90,3 +90,39 @@ export const payForResume = async (userId, fileId) => {
     downloadUrl: resumeStatus.downloadUrl,
   };
 };
+
+export const generateCoverLetterService = async ({ name, jobTitle, companyName, customMessage }) => {
+  const prompt = `
+You are a professional cover letter writer.
+Generate a personalized cover letter for the following details:
+
+Name: ${name}
+Job Title: ${jobTitle}
+Company Name: ${companyName}
+Custom Message: ${customMessage || "No additional message"}
+
+The tone should be professional and tailored to the job role.
+  `.trim();
+
+  try {
+    const response = await axios.post(
+      "https://openrouter.ai/api/v1/chat/completions", 
+      {
+        model: "openai/gpt-3.5-turbo",
+        messages: [{ role: "user", content: prompt }]
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 
+          "Content-Type": "application/json"
+        }
+      }
+    );
+
+    return response.data.choices[0].message.content;
+  } catch (err) {
+    console.error("❌ OpenRouter API failed:", err.response?.data || err.message);
+    throw err;
+  }
+};;
+

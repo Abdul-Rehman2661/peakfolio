@@ -92,16 +92,15 @@ export const createResumePaymentIntent = async (userId, fileId) => {
     throw new Error("No default card - identical to $2 payment check");
   }
 
-  // Match the $2 payment intent creation
   const paymentIntent = await stripe.paymentIntents.create({
-    amount: 1000, // $10 instead of $2
+    amount: 1000, 
     currency: "usd",
     customer: user.stripeCustomerId,
     payment_method: user.defaultCard.stripePaymentMethodId,
     off_session: true,
     confirm: true,
     metadata: { 
-      userId: userId.toString(), // Ensure string format matches
+      userId: userId.toString(), 
       fileId,
       purpose: "resume_download" 
     }

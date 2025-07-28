@@ -9,7 +9,6 @@ import fs from "fs";
 export const createTaskService = async (taskBody, userId, file) => {
   const { userId: _remove, ...cleanedBody } = taskBody;
 
-  // ✅ Build task data
   const taskData = {
     ...cleanedBody,
     user: userId,
@@ -19,37 +18,23 @@ export const createTaskService = async (taskBody, userId, file) => {
     taskData.attachment = file.filename;
   }
 
-  // ✅ Save task
   const task = new Task(taskData);
   await task.save();
 
-  // ✅ Check completion status
   const isComplete = task.isCompleted === "complete";
 
-  // ✅ Log activity
-  await addActivity(
-    userId,
-    "Task Completed",
-    `You completed task '${task.title}'`
-  );
+  await addActivity(userId, "Task Completed", `You completed task '${task.title}'`);
+
+ 
 
   return task;
 };
 
-// ✅ Update category stats safely
-export const updateCategoryStats = async ({
-  categoryId,
-  incGoal,
-  incAchievement,
-}) => {
-  // Debug: Log input
-  console.log("Updating category stats with:", {
-    categoryId,
-    incGoal,
-    incAchievement,
-  });
+ export const updateCategoryStats = async ({ categoryId, incGoal, incAchievement }) => {
 
-  // Only update known fields
+  console.log("Updating category stats with:", { categoryId, incGoal, incAchievement });
+
+
   await Category.updateOne(
     { _id: categoryId },
     {

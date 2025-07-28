@@ -10,6 +10,10 @@ import {
   import Category from "../models/category.model.js";
   import Achievement  from "../models/acheivement.model.js";
   import { updateCategoryStats } from "../services/category.service.js";
+  import  uploadFileToImageKit  from "../utilities/imagekit.js";
+  import  imagekit  from "../utilities/imagekit.js";
+  import path from "path";
+
  
   export const createAchievement = async (req, res) => {
     try {
@@ -37,7 +41,18 @@ import {
         }
       }
   
-      const attachments = req.files?.map((file) => file.filename) || [];
+      const attachments = [];
+
+if (req.files && req.files.length > 0) {
+  for (const file of req.files) {
+    const uploaded = await uploadFileToImageKit(
+      file,
+      `achievement_${userId}_${Date.now()}${path.extname(file.originalname)}`,
+      `/todoApp/users/achievements`
+    );
+    attachments.push(uploaded.url); // Store only the URL
+  }
+}
   
       const achievementData = {
         title,
@@ -89,10 +104,31 @@ import {
   
   export const updateAchievement = async (req, res) => {
     try {
-      const updated = await updateAchievementService(req.params.id, req.body);
+      const updates = { ...req.body };
+      const userId = req.user?.userId;
+  
+      if (req.files && req.files.length > 0) {
+        const uploadedUrls = [];
+  
+        for (const file of req.files) {
+          const uploaded = await imagekit(
+            file,
+            `achievement_${userId}_${Date.now()}${path.extname(file.originalname)}`,
+            `/todoApp/users/achievements`
+          );
+          uploadedUrls.push(uploaded.url);
+        }
+  
+        updates.attachments = uploadedUrls; 
+      }
+  
+      const updated = await updateAchievementService(req.params.id, updates);
+  
       if (!updated) return serverErrorResponse(res, messages.NotFound);
+  
       return successResponse(res, messages.updateSuccess, updated);
     } catch (error) {
+      console.error("Update error:", error);
       return serverErrorResponse(res, messages.UpdateAchivementErr);
     }
   };

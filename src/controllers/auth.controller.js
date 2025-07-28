@@ -118,12 +118,17 @@ export const updateUser = async (req, res) => {
     const updates = { ...req.body };
     // const file = req.file;
 
-    const updatedUser = await updateUserData(userId, updates, req.file);
+    const updatedUser = await updateUserData(userId, updates, req.files);
+    
     if (!updatedUser) return notFoundResponse(res, messages.NotFound);
 
     // console.log(updates);
     console.log(updatedUser)
-    return successResponse(res, messages.updateSuccess, { user: updatedUser });
+    return successResponse(res, messages.updateSuccess, {
+      user: updatedUser,
+      ...(updatedUser.resume && { resumeUrl: updatedUser.resume }),
+    });
+    
 
    
   } catch (error) {
@@ -131,6 +136,23 @@ export const updateUser = async (req, res) => {
     return serverErrorResponse(res, messages.UpdateUserErr); 
   }
 };
+
+export const uploadFileToImageKit = async (file, fileName, folderPath) => {
+  const fileBuffer = await fs.readFile(file.path);
+
+  const response = await imagekit.upload({
+    file: fileBuffer,
+    fileName: fileName,
+    folder: folderPath,
+    useUniqueFileName: true,
+  });
+
+  // Optional: delete local file
+  await fs.unlink(file.path);
+
+  return response;
+};
+
 
 export const logout = (req, res) => {
   try {

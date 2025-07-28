@@ -5,6 +5,8 @@ import { addActivity } from "./recentActivity.service.js";
 import fs from "fs";
 import bcrypt from "bcrypt";
 import path from "path";
+import {uploadFileToImageKit} from "../controllers/auth.controller.js"
+
 
 export const createUser = async (userData) => {
   const hashedPassword = await bcrypt.hash(userData.password, 10);
@@ -53,41 +55,38 @@ export const updateUserData = async (userId, updates, file) => {
   }
 
   if (file) {
-    const filePath = file.path;
-
-    try {
-      const uploadDir = path.dirname(filePath);
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
-      }
-
-      const imageBuffer = fs.readFileSync(filePath);
-
-      const uploaded = await imagekit.upload({
+    if (file.profile?.[0]) {
+      const profileFile = file.profile[0];
+      const imageBuffer = fs.readFileSync(profileFile.path);
+  
+      const uploadedProfile = await imagekit.upload({
         file: imageBuffer,
-        fileName: `${user._id}_profile.jpg`,
+        fileName: `${user._id}_profile${path.extname(profileFile.originalname)}`,
         folder: "/todoApp/users",
       });
-
-      user.profileImage = uploaded.url;
-
-      const resumeFile = file?.resume?.[0];
-  if (resumeFile) {
-    const uploaded = await uploadFileToImageKit(resumeFile, `${user._id}_resume${path.extname(resumeFile.originalname)}`, "/todoApp/users/resumes");
-    user.resume = uploaded.url;
-  }
-    
-
-      try {
-        fs.unlinkSync(filePath);
-      } catch (unlinkErr) {
-        console.error(" Failed to delete local image:", unlinkErr.message);
-      }
-    } catch (err) {
-      console.error(" Error handling uploaded file:", err.message);
-      throw err;
+  
+      user.profileImage = uploadedProfile.url;
+  
+      fs.unlinkSync(profileFile.path);
+    }
+  
+    if (file.resume?.[0]) {
+      const resumeFile = file.resume[0];
+      const resumeBuffer = fs.readFileSync(resumeFile.path);
+  
+      const uploadedResume = await imagekit.upload({
+        file: resumeBuffer,
+        fileName: `${user._id}_resume${path.extname(resumeFile.originalname)}`,
+        folder: "/todoApp/users/resumes",
+      });
+  
+      user.resume = uploadedResume.url; 
+  
+      fs.unlinkSync(resumeFile.path);
     }
   }
+  
+  
 
   await user.save();
 

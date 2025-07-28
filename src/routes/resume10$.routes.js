@@ -5,7 +5,6 @@ import { checkConversionStatus } from '../services/file.Service.js'
 import { handleResumePayment, downloadResume, uploadResumeController } from "../controllers/resume10$.controller.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import { generateCoverLetter } from "../controllers/resume10$.controller.js";
-// import upload from '../middlewares/multer.js';
 
 
 
@@ -15,18 +14,7 @@ const upload = multer({
   dest: 'uploads/'
 });
 
-  // router.post('/upload', upload.single('resume'), async (req, res) => {
-  //   try {
-  //     const result = await uploadResume(req.file);
-  //     res.json({
-  //       status: 'success',
-  //       fileId: result.fileId,
-  //       message: 'File uploaded successfully'
-  //     });
-  //   } catch (error) {
-  //     res.status(500).json({ error: error.message });
-  //   }
-  // });
+
 
 
   router.post('/upload', upload.single('resume'), uploadResumeController);

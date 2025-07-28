@@ -65,7 +65,7 @@ const userSchema = new mongoose.Schema(
         default: true, 
       },
     },
-    stripeCustomerId: String, // Ensure this exists
+    stripeCustomerId: String, 
     cards: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Card' }],
     defaultCard: { type: mongoose.Schema.Types.ObjectId, ref: 'Card' },
   

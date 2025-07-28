@@ -9,11 +9,11 @@ import {
   import messages from "../utilities/messages.js";
   import Category from "../models/category.model.js";
   import Achievement  from "../models/acheivement.model.js";
+  import { updateCategoryStats } from "../services/category.service.js";
  
   export const createAchievement = async (req, res) => {
     try {
       const userId = req.user?.userId;
-  
       if (!userId) {
         return authorizationErrorResponse(res, messages.unauthorized);
       }
@@ -28,20 +28,18 @@ import {
         categoryId,
       } = req.body;
   
-      // ✅ Parse customStats if it's a JSON string
       let customStats = [];
       if (req.body.customStats) {
         try {
           customStats = JSON.parse(req.body.customStats);
         } catch (err) {
-          return errorResponse(res, "Invalid customStats JSON format");
+          return serverErrorResponse(res, "Invalid customStats JSON format");
         }
       }
   
-      // ✅ Extract file names from multer uploads
       const attachments = req.files?.map((file) => file.filename) || [];
   
-      const achievement = await createAchievementService({
+      const achievementData = {
         title,
         description,
         important,
@@ -52,12 +50,21 @@ import {
         attachments,
         category: categoryId,
         user: userId,
-      });
+      };
+  
+      const achievement = await createAchievementService(achievementData);
+  
+      if (categoryId) {
+        await updateCategoryStats({
+          categoryId,
+          incAchievement: 1,
+        });
+      }
   
       return successResponse(res, messages.achievementCreated, achievement);
     } catch (error) {
       console.error("Create Achievement Error:", error);
-      return errorResponse(res, messages.serverError);
+      return serverErrorResponse(res, messages.serverError);
     }
   };
 

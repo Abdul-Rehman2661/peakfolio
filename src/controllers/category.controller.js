@@ -6,7 +6,7 @@ import Category from "../models/category.model.js"
 
 export const createCategory = async (req, res) => {
   try {
-    console.log("BODY:", req.body); // check if body is being sent properly
+    console.log("BODY:", req.body); 
 
     const userId = req.user?.userId;
     const category = await categoryService.createCategoryService(req.body, userId);
@@ -16,8 +16,6 @@ export const createCategory = async (req, res) => {
     return serverErrorResponse(res, error.message);
   }
 };
-
-
 
 
 export const updateCategory = async (req, res) => {

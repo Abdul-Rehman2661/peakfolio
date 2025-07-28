@@ -1,24 +1,23 @@
 import Achievement from "../models/acheivement.model.js";
 import Category from "../models/category.model.js";
+import mongoose from "mongoose";
+import {updateCategoryStats} from "../services/category.service.js"
 
 export const createAchievementService = async (data) => {
-  const { category: categoryId, user } = data;
-
   const newAchievement = new Achievement(data);
-  await newAchievement.save();
+  const savedAchievement = await newAchievement.save();
 
-  const category = await Category.findOne({ _id: categoryId, user });
-
-  if (category) {
-    category.goals += 1;
-    if (newAchievement.isCompleted) {
-      category.achievements += 1;
-    }
-    await category.save();
+  // 🟢 Add this:
+  if (data.category) {
+    await updateCategoryStats({
+      categoryId: data.category,
+      incAchievement: 1,
+    });
   }
 
-  return newAchievement;
+  return savedAchievement;
 };
+
 
 export const getAchievementsService = async (userId) => {
   return await Achievement.find({ createdBy: userId });

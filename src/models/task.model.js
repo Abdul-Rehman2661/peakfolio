@@ -20,11 +20,11 @@ const taskSchema = new mongoose.Schema(
       trim: true,
     },
 
-    // Additional fields
     category: {
-      type: String,
-      default: "Uncategorized",
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
     },
+    
     isImportant: {
       type: Boolean,
       default: false,
@@ -37,6 +37,9 @@ const taskSchema = new mongoose.Schema(
       enum: ["complete", "pending"],
       default: "pending",
     },
+    targetDate: {
+      type: Date
+    },
     privateNote: {
       type: String,
     },
@@ -48,7 +51,6 @@ const taskSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Unmodified post-save hook
 taskSchema.post("save", async function (doc) {
   try {
     const Category = mongoose.model("Category");

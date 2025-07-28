@@ -6,6 +6,7 @@ import {
 } from "../services/task.service.js";
 import {
   createTaskValidation,
+  updateTaskValidation,
   filterTaskValidation,
 } from "../validation/task.validation.js";
 import Task from "../models/task.model.js";
@@ -14,7 +15,7 @@ import {
   successResponse,
   serverErrorResponse,
   authorizationErrorResponse,
-  validationErrorResponse,
+  validationErrorResponse, badRequestErrorResponse
 } from "../utilities/response.js";
 
 export const createTask = async (req, res) => {
@@ -53,7 +54,12 @@ export const updateTask = async (req, res) => {
   try {
     const userId = req.user?.userId;
     if (!userId) {
-      return authorizationErrorResponse(res, messages.taskNotFound);
+      return authorizationErrorResponse(res, messages.unauthorized);
+    }
+
+    const { error } = updateTaskValidation.validate(req.body);
+    if (error) {
+      return badRequestErrorResponse(res, error.details[0].message);
     }
 
     const taskId = req.params.id;
@@ -62,12 +68,13 @@ export const updateTask = async (req, res) => {
     console.log("after service");
 
     if (!updatedTask) {
-      return notFoundResponse(res, messages.NotFound);
+      return serverErrorResponse(res, messages.NotFound);
     }
 
-    return successResponse(res, messages.ok, updatedTask);
-  } catch (error) {
-    return serverErrorResponse(res, messages.UpdateTaskErr);
+    return successResponse(res, messages.taskUpdated, updatedTask);
+  } catch (err) {
+    console.error("Update Task Error:", err);
+    return badRequestErrorResponse(res, messages.somethingWentWrong);
   }
 };
 

@@ -4,15 +4,13 @@ import fs from 'fs/promises';
 import Resume from "../models/resume.model.js";
 import User from "../models/user.model.js"
 import { chargeCustomer } from "../lib/stripe.js";
-import { checkConversionStatus } from "./fileService.js"; 
+import { checkConversionStatus } from "./file.Service.js"; 
 
 export const convertWithOpenRouter = async (filePath, templateId) => {
   try {
-    // 1. Read the file
     const fileContent = await fs.readFile(filePath);
     const base64File = fileContent.toString('base64');
 
-    // 2. Prepare the request payload
     const payload = {
       file: base64File,
       template_id: templateId,
@@ -27,7 +25,6 @@ export const convertWithOpenRouter = async (filePath, templateId) => {
       fileSize: fileContent.length 
     });
 
-    // 3. Make the API call
     const response = await axios.post(
       `${openRouterConfig.baseUrl}${openRouterConfig.endpoints.convert}`,
       payload,
@@ -37,11 +34,10 @@ export const convertWithOpenRouter = async (filePath, templateId) => {
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        timeout: 30000 // 30 seconds timeout
+        timeout: 30000 
       }
     );
 
-    // 4. Verify the response
     if (!response.data?.file) {
       throw new Error('No file data in OpenRouter response');
     }
@@ -76,7 +72,7 @@ export const payForResume = async (userId, fileId) => {
 
   const user = await User.findById(userId);
   if (!user?.stripeCustomerId) throw new Error("Stripe customer not found"); 
-  const paymentIntent = await chargeCustomer(userId, user.stripeCustomerId, 1000); // $10 = 1000 cents
+  const paymentIntent = await chargeCustomer(userId, user.stripeCustomerId, 1000); 
 
   await Resume.create({
     userId,
@@ -121,7 +117,7 @@ The tone should be professional and tailored to the job role.
 
     return response.data.choices[0].message.content;
   } catch (err) {
-    console.error("❌ OpenRouter API failed:", err.response?.data || err.message);
+    console.error(" OpenRouter API failed:", err.response?.data || err.message);
     throw err;
   }
 };;

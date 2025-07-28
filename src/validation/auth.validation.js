@@ -12,7 +12,7 @@ export const signupValidation = (data) => {
     resume: Joi.string().optional(),
     profileImage: Joi.string().optional(),
   })
-    .unknown(true) // allow extra fields
+    .unknown(true) 
     .validate(data, { abortEarly: false });
 };
 

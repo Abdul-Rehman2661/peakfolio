@@ -76,11 +76,9 @@ export const initiateResumePayment = async (req, res) => {
     console.log("Incoming user ID:", req.user._id);
     console.log("Type of user ID:", typeof req.user._id);
     
-    // Test basic user lookup
     const testUser = await User.findById(req.user._id);
     console.log("Test user lookup:", testUser ? "Found" : "Not found");
     
-    // Proceed with payment
     const paymentIntent = await createResumePaymentIntent(req.user._id, req.params.fileId);
     
     res.json({
@@ -124,7 +122,6 @@ export const initiateDownloadPayment = async (req, res) => {
 
     const { clientSecret, paymentIntentId } = await createResumePaymentIntent(userId, fileId);
     
-    // Store payment intent ID with resume record
     await Resume.findOneAndUpdate(
       { fileId, userId },
       { $set: { paymentIntentId } },
@@ -150,21 +147,18 @@ export const verifyDownload = async (req, res) => {
     const { fileId } = req.params;
     const userId = req.user._id;
 
-    // Find resume record
     const resume = await Resume.findOne({ fileId, userId });
     if (!resume) throw new Error("Resume not found");
 
-    // Verify payment
     const payment = await verifyResumePayment(resume.paymentIntentId);
     
-    // Mark as paid
     resume.isPaid = true;
     resume.paidAt = new Date();
     await resume.save();
 
     res.json({
       success: true,
-      downloadUrl: `/api/resume/download/${fileId}`, // Your existing download endpoint
+      downloadUrl: `/api/resume/download/${fileId}`,
       paidAt: resume.paidAt
     });
   } catch (error) {
@@ -184,8 +178,6 @@ export const downloadResume = async (req, res) => {
     if (!resume) throw new Error("Resume not found");
     if (!resume.isPaid) throw new Error("Payment required");
 
-    // Your existing file download logic here
-    // Example:
     const filePath = path.join(__dirname, '..', 'converted', `${fileId}.pdf`);
     res.download(filePath, `resume_${fileId}.pdf`);
     

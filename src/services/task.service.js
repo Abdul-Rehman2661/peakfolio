@@ -21,11 +21,15 @@ export const createTaskService = async (taskBody, userId, file) => {
   const task = new Task(taskData);
   await task.save();
 
-  const isComplete = task.isCompleted === "complete";
+  // ⬆️ Create Task, now update category goal count
+  const category = await Category.findOne({ _id: task.category, user: userId });
 
-  await addActivity(userId, "Task Completed", `You completed task '${task.title}'`);
+  if (category) {
+    category.goals += 1;
+    await category.save();
+  }
 
- 
+  await addActivity(userId, "Task Created", `You created task '${task.title}'`);
 
   return task;
 };
@@ -43,7 +47,7 @@ export const createTaskService = async (taskBody, userId, file) => {
         achievements: incAchievement || 0,
       },
     },
-    { upsert: false, strict: true } // ❗ strict = true is default, no need for userId
+    { upsert: false, strict: true } 
   );
 };
 
@@ -121,17 +125,14 @@ export const deleteTaskService = async (taskId, userId) => {
 export const getFilteredTasks = async (userId, filters) => {
   const query = { user: userId };
 
-  // isCompleted: 'All' | 'Pending' | 'Complete'
   if (filters.isCompleted && filters.isCompleted !== "All") {
     query.isCompleted = filters.isCompleted;
   }
 
-  // isImportant: 'All' | 'true'
   if (filters.isImportant && filters.isImportant !== "All") {
     query.isImportant = filters.isImportant === "true";
   }
 
-  // time: 'recent' | 'month' | 'year' | 'all'
   const now = dayjs();
   switch ((filters.time || "").toLowerCase()) {
     case "recent":
@@ -151,7 +152,6 @@ export const getFilteredTasks = async (userId, filters) => {
       break;
     case "all":
     default:
-      // no filter on createdAt
       break;
   }
 

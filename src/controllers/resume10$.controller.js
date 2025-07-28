@@ -1,43 +1,42 @@
-import { uploadResume as uploadResumeService, checkConversionStatus } from '../services/fileService.js';
+import { uploadResume as uploadResumeService, checkConversionStatus } from '../services/file.Service.js';
 import  fs  from 'fs';
 import path from 'path';
 import { fileURLToPath } from "url";
 import { v4 as uuidv4 } from 'uuid';
 import { payForResume } from "../services/resume10$.service.js"
 import { generateCoverLetterService } from "../services/resume10$.service.js";
+import {uploadResume} from "../services/file.Service.js"
 import { successResponse, serverErrorResponse } from "../utilities/response.js";
+
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const uploadResume = async (req, res) => {
+export const uploadResumeController = async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
-    const fileId = uuidv4();
-    const fileExt = path.extname(req.file.originalname);
-    const filename = `${fileId}${fileExt}`;
-    const filePath = path.join('uploads', filename);
+    const result = await uploadResume(req.file);
 
-    await fs.rename(req.file.path, filePath);
+    console.log(result);
 
     res.status(200).json({
       status: 'success',
-      fileId,
-      filename,
+      fileId: result.fileId,
+      resumeUrl: result.resumeUrl,
       message: 'File uploaded successfully',
       conversion_status: 'pending'
     });
 
   } catch (error) {
-    if (req.file?.path) {
-      await fs.unlink(req.file.path).catch(console.error);
-    }
-    res.status(500).json({ error: 'File upload failed' });
+    console.error(error.message);
+    res.status(500).json({ error: error.message || 'Upload failed' });
   }
 };
+
+
 
 export const convertResume = async (fileId, templateId) => {
   const filePath = path.join('uploads', `${fileId}.pdf`);
@@ -83,7 +82,7 @@ export const handleResumePayment = async (req, res) => {
       data: { downloadUrl: result.downloadUrl },
     });
   } catch (err) {
-    console.error("💥 Error in /resume/pay:", err); // 🐞 log actual error
+    console.error("Error in /resume/pay:", err); 
     return serverErrorResponse(res, 500, err.message || "Something went wrong");
   }
 };
@@ -101,7 +100,7 @@ fs.readdirSync(path.join(__dirname, "..", "uploads")).forEach(file => console.lo
 
 
     if (!fs.existsSync(filePath)) {
-      console.error("❌ File not found:", filePath);
+      console.error("File not found:", filePath);
       return res.status(404).json({
         success: false,
         message: "Converted resume not found",
@@ -123,7 +122,7 @@ export const generateCoverLetter = async (req, res) => {
   try {
     const { name, jobTitle, companyName, customMessage } = req.body;
 
-    console.log("Incoming Request:", { name, jobTitle, companyName, customMessage });
+    // console.log("Incoming Request:", { name, jobTitle, companyName, customMessage });
 
     if (!name || !jobTitle || !companyName) {
       return serverErrorResponse(res, 400, "All fields except customMessage are required");

@@ -60,7 +60,6 @@ export const signup = async (req, res) => {
   }
 };
 
-
 export const login = async (req, res) => {
   const credentials = { ...req.body };
   const { error } = loginValidation(credentials);
@@ -117,14 +116,18 @@ export const updateUser = async (req, res) => {
   try {
     const userId = req.user.userId;
     const updates = { ...req.body };
-    const file = req.file;
+    // const file = req.file;
 
-    const updatedUser = await updateUserData(userId, updates, file);
+    const updatedUser = await updateUserData(userId, updates, req.file);
     if (!updatedUser) return notFoundResponse(res, messages.NotFound);
 
-
+    // console.log(updates);
+    console.log(updatedUser)
     return successResponse(res, messages.updateSuccess, { user: updatedUser });
+
+   
   } catch (error) {
+    console.log(error)
     return serverErrorResponse(res, messages.UpdateUserErr); 
   }
 };

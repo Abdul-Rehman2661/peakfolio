@@ -16,29 +16,24 @@ export const createTaskValidation = (data) => {
   return schema.validate(data);
 };
 
-export const updateTaskValidation = (data) => {
-  const schema = Joi.object({
-    title: Joi.string().optional(),
-    isImportant: Joi.boolean().optional(),
-    isCompleted: Joi.string().valid('Pending', 'Complete').optional(),  
-    description: Joi.string().optional(),
-    privateNote: Joi.string().optional(),
-    customStats: Joi.alternatives()
-      .try(Joi.string(), Joi.array().items(Joi.object()))
-      .optional(),
-    attachment: Joi.string().optional(),
-  });
-  return schema.validate(data);
-};
+export const updateTaskValidation = Joi.object({
+  title: Joi.string().trim(),
+  category: Joi.string(),
+  isImportant: Joi.boolean(),
+  description: Joi.string().allow(""),
+  isCompleted: Joi.string().valid("complete", "pending"),
+  targetDate: Joi.date(),
+  privateNote: Joi.string().allow(""),
+  customStats: Joi.array().items(
+    Joi.object({
+      name: Joi.string().required(),
+      value: Joi.string().required(),
+    })
+  ),
+  attachment: Joi.string(),
+});
 
-// export const filterTaskValidation = (data) => {
-//   const schema = Joi.object({
-//     status: Joi.string().valid("all", "completed", "pending").optional(),
-//     important: Joi.string().valid("all", "important").optional(),
-//     time: Joi.string().valid("all", "recent", "thisMonth", "thisYear").optional(),
-//   });
-//   return schema.validate(data);
-// };
+
 
 export const filterTaskValidation = (query) => {
   const schema = Joi.object({

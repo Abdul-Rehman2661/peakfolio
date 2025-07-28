@@ -1,10 +1,12 @@
 import express from 'express';
 import multer from 'multer';
-import { uploadResume,  startConversion} from '../services/fileService.js';
-import { checkConversionStatus } from '../services/fileService.js'
-import { handleResumePayment, downloadResume } from "../controllers/resume10$.controller.js";
+import { uploadResume,  startConversion} from '../services/file.Service.js';
+import { checkConversionStatus } from '../services/file.Service.js'
+import { handleResumePayment, downloadResume, uploadResumeController } from "../controllers/resume10$.controller.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import { generateCoverLetter } from "../controllers/resume10$.controller.js";
+// import upload from '../middlewares/multer.js';
+
 
 
 const router = express.Router();
@@ -13,27 +15,31 @@ const upload = multer({
   dest: 'uploads/'
 });
 
-router.post('/upload', upload.single('resume'), async (req, res) => {
-    try {
-      const result = await uploadResume(req.file);
-      res.json({
-        status: 'success',
-        fileId: result.fileId,
-        message: 'File uploaded successfully'
-      });
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
-  });
-  
+  // router.post('/upload', upload.single('resume'), async (req, res) => {
+  //   try {
+  //     const result = await uploadResume(req.file);
+  //     res.json({
+  //       status: 'success',
+  //       fileId: result.fileId,
+  //       message: 'File uploaded successfully'
+  //     });
+  //   } catch (error) {
+  //     res.status(500).json({ error: error.message });
+  //   }
+  // });
+
+
+  router.post('/upload', upload.single('resume'), uploadResumeController);
+
+
+
   router.post('/convert/:file_id', 
-    express.json(), // Handle JSON
-    express.urlencoded({ extended: true }), // Handle URL-encoded
+    express.json(), 
+    express.urlencoded({ extended: true }), 
     async (req, res) => {
       try {
-        console.log('Incoming request body:', req.body); // Debug log
+        console.log('Incoming request body:', req.body);
         
-        // Validate body exists
         if (!req.body || Object.keys(req.body).length === 0) {
           return res.status(400).json({
             error: 'Request body is empty',
@@ -47,13 +53,12 @@ router.post('/upload', upload.single('resume'), async (req, res) => {
           });
         }
   
-        // Get templateId with fallback
         const templateId = req.body.templateId || req.body['templateId'];
         
         if (!templateId) {
           return res.status(400).json({
             error: 'templateId is required',
-            receivedBody: req.body, // Echo back what was received
+            receivedBody: req.body,
             validTemplates: ['professional', 'creative', 'academic']
           });
         }

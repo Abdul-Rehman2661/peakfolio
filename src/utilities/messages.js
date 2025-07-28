@@ -83,6 +83,11 @@ const messages = {
     alreadyPaid: "You have already paid for this resume.",
     resumeNotReady: "Resume is not ready for download yet.",
     paymentSuccess: "Payment successful. Resume ready to download.",
+    unauthorized: "Unauthorized",
+    internalServerError: "Internal server error",
+    categoryFetched: "Categories fetched successfully",
+    taskCreated: "Task created successfully",
+    achievementCreated: "Achievement created successfully",
   };
 
   export default messages;

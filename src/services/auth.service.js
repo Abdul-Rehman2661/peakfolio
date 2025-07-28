@@ -16,12 +16,10 @@ export const getAllUsersService = async () => {
   return await User.find().select("-password");
 }
 
-
 export const getLoggedInUserService = async (userId) => {
   if (!userId) return null;
   return await User.findById(userId).select("-password").populate("cards").populate("categories");
 };
-
 
 export const findUserByEmail = async (email) => {
   return await User.findOne({ email });
@@ -54,7 +52,6 @@ export const updateUserData = async (userId, updates, file) => {
     }
   }
 
-  
   if (file) {
     const filePath = file.path;
 
@@ -73,6 +70,13 @@ export const updateUserData = async (userId, updates, file) => {
       });
 
       user.profileImage = uploaded.url;
+
+      const resumeFile = file?.resume?.[0];
+  if (resumeFile) {
+    const uploaded = await uploadFileToImageKit(resumeFile, `${user._id}_resume${path.extname(resumeFile.originalname)}`, "/todoApp/users/resumes");
+    user.resume = uploaded.url;
+  }
+    
 
       try {
         fs.unlinkSync(filePath);

@@ -3,8 +3,8 @@ import Task from "../models/task.model.js";
 import { addActivity } from "../services/recentActivity.service.js";
 import Category from "../models/category.model.js";
 import dayjs from "dayjs";
-import path from "path"
-import fs from "fs"
+import path from "path";
+import fs from "fs";
 
 export const createTaskService = async (taskBody, userId, file) => {
   const { userId: _remove, ...cleanedBody } = taskBody;
@@ -55,15 +55,57 @@ export const findTaskById = async (taskId) => {
   return await Task.findById(taskId);
 };
 
-export const updateTaskService = async (taskId, updatedData, userId) => {
-  const task = await Task.findOneAndUpdate(
-    { _id: taskId, user: userId },
-    { $set: updatedData },
-    { new: true }
-  );
+export const updateTaskService = async (taskId, updates, userId) => {
+  try {
+    const task = await Task.findOne({ _id: taskId, user: userId });
+    if (!task) return null;
 
-  return task;
-}
+    // Only allow updates on valid schema fields
+    const allowedFields = [
+      "title",
+      "category",
+      "isImportant",
+      "description",
+      "isCompleted",
+      "privateNote",
+      "customStats",
+      "attachment",
+    ];
+
+    for (const key of Object.keys(updates)) {
+      if (!allowedFields.includes(key)) continue;
+
+      if (key === "customStats") {
+        let parsedStats = updates[key];
+
+        // Handle stringified JSON input
+        if (typeof parsedStats === "string") {
+          try {
+            parsedStats = JSON.parse(parsedStats);
+          } catch (e) {
+            console.error("Invalid JSON for customStats:", updates[key]);
+            continue; // Skip this field if parsing fails
+          }
+        }
+
+        if (Array.isArray(parsedStats)) {
+          task.customStats = parsedStats;
+          task.markModified("customStats"); // Ensure mongoose detects the change
+        } else {
+          console.warn("customStats is not an array. Skipped.");
+        }
+      } else {
+        task[key] = updates[key];
+      }
+    }
+
+    await task.save();
+    return task;
+  } catch (error) {
+    console.error("Error in updateTaskService:", error);
+    throw new Error("Failed to update task.");
+  }
+};
 
 export const deleteTaskService = async (taskId, userId) => {
   const task = await Task.findOne({ _id: taskId, user: userId });
@@ -118,11 +160,9 @@ export const getFilteredTasks = async (userId, filters) => {
 
 export const countUserTasks = async (userId, status) => {
   const baseFilter = { user: userId };
-  if (status === 'Pending' || status === 'Complete') {
+  if (status === "Pending" || status === "Complete") {
     baseFilter.isCompleted = status;
   }
-  
+
   return await Task.countDocuments(baseFilter);
 };
-
-

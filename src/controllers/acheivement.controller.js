@@ -83,63 +83,14 @@ if (req.files && req.files.length > 0) {
     }
   };
 
-  export const getAllAchievements = async (req, res) => {
-    try {
-      const achievements = await getAchievementsService(req.user._id);
-      return successResponse(res, messages.ok, achievements);
-    } catch (error) {
-      return serverErrorResponse(res, messages.GetAcheivementErr);
-    }
-  };
-  
-  export const getAchievementById = async (req, res) => {
-    try {
-      const achievement = await getAchievementByIdService(req.params.id);
-      if (!achievement) return serverErrorResponse(res, messages.NotFound);
-      return successResponse(res, messages.ok, achievement);
-    } catch (error) {
-      return serverErrorResponse(res, messages.GetAcheivementById);
-    }
-  };
-  
-  export const updateAchievement = async (req, res) => {
-    try {
-      const updates = { ...req.body };
-      const userId = req.user?.userId;
-  
-      if (req.files && req.files.length > 0) {
-        const uploadedUrls = [];
-  
-        for (const file of req.files) {
-          const uploaded = await imagekit(
-            file,
-            `achievement_${userId}_${Date.now()}${path.extname(file.originalname)}`,
-            `/todoApp/users/achievements`
-          );
-          uploadedUrls.push(uploaded.url);
-        }
-  
-        updates.attachments = uploadedUrls; 
-      }
-  
-      const updated = await updateAchievementService(req.params.id, updates);
-  
-      if (!updated) return serverErrorResponse(res, messages.NotFound);
-  
-      return successResponse(res, messages.updateSuccess, updated);
-    } catch (error) {
-      console.error("Update error:", error);
-      return serverErrorResponse(res, messages.UpdateAchivementErr);
-    }
-  };
-  
-  export const deleteAchievement = async (req, res) => {
-    try {
-      const deleted = await deleteAchievementService(req.params.id);
-      if (!deleted) return serverErrorResponse(res, messages.NotFound);
-      return successResponse(res, messages.deleteSuccess);
-    } catch (error) {
-      return serverErrorResponse(res, messages.DeleteAchievement);
-    }
-  };
-  
+
+
+export const deleteAchievement = async (req, res) => {
+  try {
+    const deleted = await deleteAchievementService(req.params.id);
+    if (!deleted) return serverErrorResponse(res, messages.NotFound);
+    return successResponse(res, messages.deleteSuccess);
+  } catch (error) {
+    return serverErrorResponse(res, messages.DeleteAchievement);
+  }
+};

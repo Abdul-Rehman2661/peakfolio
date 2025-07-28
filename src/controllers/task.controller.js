@@ -63,7 +63,9 @@ export const updateTask = async (req, res) => {
     }
 
     const taskId = req.params.id;
+    console.log("before service");
     const updatedTask = await updateTaskService(taskId, req.body, userId);
+    console.log("after service");
 
     if (!updatedTask) {
       return serverErrorResponse(res, messages.NotFound);

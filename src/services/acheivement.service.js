@@ -19,7 +19,7 @@ export const createAchievementService = async (data) => {
 };
 
 export const getAchievementsService = async (userId) => {
-  return await Achievement.find({ createdBy: userId });
+  return await Achievement.find({ user: userId });
 };
 
 export const getAchievementByIdService = async (id) => {

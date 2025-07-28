@@ -12,19 +12,16 @@ const PORT = process.env.PORT || 5000;
 
 
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }))
+app.use(express.urlencoded({ extended: true }));
 
-app.use(bodyParser.json()); 
+app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-app.use('/api/resume10$', router);
-
+app.use("/api/resume10$", router);
 
 app.use("/api", routes);
 
 app.listen(PORT, () => {
   console.log(`App is listening on port: ${PORT}`);
   connectDB();
-})
-
-
+});

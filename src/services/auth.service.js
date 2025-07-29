@@ -84,6 +84,21 @@ export const updateUserData = async (userId, updates, file) => {
   
       fs.unlinkSync(resumeFile.path);
     }
+
+    if (file.backgroundImage?.[0]) {
+      const backgroundFile = file.backgroundImage[0];
+      const backgroundBuffer = fs.readFileSync(backgroundFile.path);
+  
+      const uploadedBackground = await imagekit.upload({
+        file: backgroundBuffer,
+        fileName: `${user._id}_background${path.extname(backgroundFile.originalname)}`,
+        folder: "/todoApp/users/backgrounds",
+      });
+  
+      user.backgroundImage = uploadedBackground.url; 
+  
+      fs.unlinkSync(backgroundFile.path);
+    }
   }
   
   

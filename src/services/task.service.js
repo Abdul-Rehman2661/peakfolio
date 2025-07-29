@@ -75,6 +75,7 @@ export const updateTaskService = async (taskId, updates, userId, file) => {
       "privateNote",
       "customStats",
       "attachment",
+      "targetDate",
     ];
 
     for (const key of Object.keys(updates)) {

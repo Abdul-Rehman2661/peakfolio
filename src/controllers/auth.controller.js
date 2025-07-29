@@ -123,7 +123,7 @@ export const updateUser = async (req, res) => {
     if (!updatedUser) return notFoundResponse(res, messages.NotFound);
 
     // console.log(updates);
-    console.log(updatedUser)
+    console.log("updatedUser",updatedUser)
     return successResponse(res, messages.updateSuccess, {
       user: updatedUser,
       ...(updatedUser.resume && { resumeUrl: updatedUser.resume }),

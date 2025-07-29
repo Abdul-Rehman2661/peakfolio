@@ -56,18 +56,20 @@ export const updateTask = async (req, res) => {
     if (!userId) {
       return authorizationErrorResponse(res, messages.unauthorized);
     }
-
-    const { error } = updateTaskValidation.validate(req.body);
-    if (error) {
-      return badRequestErrorResponse(res, error.details[0].message);
-    }
-
     const taskId = req.params.id;
-    console.log("before service");
 
-    const updatedTask = await updateTaskService(taskId, req.body, userId, req.file);
+    const updates = { ...req.body };
+      // ✅ Handle customStats
+        if (req.body.customStats) {
+          try {
+            updates.customStats = JSON.parse(req.body.customStats);
+          } catch (err) {
+            console.error("❌ Invalid customStats JSON:", err);
+            return serverErrorResponse(res, "Invalid customStats JSON format");
+          }
+        }
 
-    console.log("after service");
+    const updatedTask = await updateTaskService(taskId, updates, userId, req.file);
 
     if (!updatedTask) {
       return serverErrorResponse(res, messages.NotFound);
@@ -75,11 +77,9 @@ export const updateTask = async (req, res) => {
 
     return successResponse(res, messages.taskUpdated, updatedTask);
   } catch (err) {
-    console.error("Update Task Error:", err);
     return badRequestErrorResponse(res, messages.somethingWentWrong);
   }
 };
-
 
 export const deleteTask = async (req, res) => {
   try {
@@ -104,6 +104,7 @@ export const deleteTask = async (req, res) => {
 
 export const filterTasks = async (req, res) => {
   try {
+    console.log("in api");
     const userId = req.user?.userId;
     if (!userId) {
       return authorizationErrorResponse(res, messages.taskNotFound);
@@ -116,7 +117,7 @@ export const filterTasks = async (req, res) => {
 
     const filters = {
       isCompleted: req.query.isCompleted,
-      isImportant: req.query.isImportant,
+      isImportant: req.query.isImportant==="Important"?true:false,
       time: req.query.time,
     };
 

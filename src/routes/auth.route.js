@@ -13,7 +13,7 @@ router.post("/login/user", login);
 
 router.get("/user/all", getAllUsers);
 
-router.patch("/user/update", authenticate, upload.fields([{name: "profileImage"}, {name: "resume"}]), updateUser);
+router.patch("/user/update", authenticate, upload.fields([{name: "profileImage"}, {name: "resume"}, {name: "backgroundImage"}]), updateUser);
 router.get("/user/me", authenticate, getLoggedInUser);
 router.post("/user/logout", authenticate, logout );
 

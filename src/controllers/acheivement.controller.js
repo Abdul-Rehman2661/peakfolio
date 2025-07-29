@@ -84,7 +84,8 @@ if (req.files && req.files.length > 0) {
 
 export const getAllAchievements = async (req, res) => {
   try {
-    const achievements = await getAchievementsService(req.user._id);
+    const achievements = await getAchievementsService(req?.user?.userId);
+    console.log("req.user._id:", req?.user?.userId);
     return successResponse(res, messages.ok, achievements);
   } catch (error) {
     return serverErrorResponse(res, messages.GetAcheivementErr);
@@ -161,7 +162,7 @@ export const updateAchievement = async (req, res) => {
     if (!updated) {
       return res.status(404).json({ success: false, message: "Achievement not found" });
     }
-
+console.log("updated", updated);
     return successResponse(res, messages.updateSuccess, updated);
   } catch (error) {
     console.error("Update error:", error);

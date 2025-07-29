@@ -55,6 +55,9 @@ const userSchema = new mongoose.Schema(
     secondaryColor: {
       type: String, 
     },
+    backgroundImage: {
+      type: String,
+    },
     notifications: {
       achievementsReminders: {
         type: Boolean,

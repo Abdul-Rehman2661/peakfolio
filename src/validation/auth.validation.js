@@ -38,6 +38,7 @@ export const userUpdateSchema = Joi.object({
   secondaryColor: Joi.string().optional(),
   resume: Joi.string().optional(),
   showActivity: Joi.boolean().optional(),
+  backgroundImage: Joi.string().optional(),
   categories: Joi.array().items(Joi.string()).optional(),
   statistics: Joi.array().items(Joi.string()).optional(),
   notifications: Joi.object({

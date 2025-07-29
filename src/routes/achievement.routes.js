@@ -20,7 +20,14 @@ router.post(
 
 router.get("/", authenticate, getAllAchievements);
 router.get("/:id", authenticate, getAchievementById);
-router.put("/:id", authenticate, updateAchievement);
+// router.put("/:id", authenticate, updateAchievement);
+
+router.put(
+  "/:id",
+  authenticate, // or whatever sets req.user
+  upload.array("attachments", 5), // field name must match what frontend sends
+  updateAchievement
+);
 router.delete("/:id", authenticate, deleteAchievement);
 
 export default router;

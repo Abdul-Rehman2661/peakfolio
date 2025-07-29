@@ -64,7 +64,9 @@ export const updateTask = async (req, res) => {
 
     const taskId = req.params.id;
     console.log("before service");
-    const updatedTask = await updateTaskService(taskId, req.body, userId);
+
+    const updatedTask = await updateTaskService(taskId, req.body, userId, req.file);
+
     console.log("after service");
 
     if (!updatedTask) {
@@ -77,6 +79,7 @@ export const updateTask = async (req, res) => {
     return badRequestErrorResponse(res, messages.somethingWentWrong);
   }
 };
+
 
 export const deleteTask = async (req, res) => {
   try {

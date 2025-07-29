@@ -36,8 +36,6 @@ export const uploadResumeController = async (req, res) => {
   }
 };
 
-
-
 export const convertResume = async (fileId, templateId) => {
   const filePath = path.join('uploads', `${fileId}.pdf`);
   try {

@@ -2,7 +2,9 @@ import { v4 as uuidv4 } from 'uuid';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import {imagekit} from "../utilities/imagekit.js";
+import uploadFileToImageKit  from "../utilities/imagekit.js";
+import {imagekit}  from "../utilities/imagekit.js";
+import { convertWithOpenRouter } from "../services/resume10$.service.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -74,21 +76,43 @@ export const startConversion = async (fileId, templateId) => {
     throw new Error('Original file not found');
   }
 
-  conversionStore.set(fileId, {
-    status: 'processing',
-    templateId,
-    startedAt: new Date()
-  });
+  const originalFilePath = path.join('uploads', `${fileId}.pdf`);
+  const convertedFilePath = path.join('converted', `${fileId}.pdf`);
 
-  setTimeout(() => {
+  try {
+    // 1. Call OpenRouter to convert the resume
+    const { convertedFile } = await convertWithOpenRouter(originalFilePath, templateId);
+
+    // 2. Save the converted file locally
+    await fs.writeFile(convertedFilePath, convertedFile);
+
+    // 3. Upload to ImageKit
+    const result = await uploadFileToImageKit(
+      { path: convertedFilePath },
+      `${fileId}.pdf`,
+      '/converted-resumes'
+    );
+
+    // 4. Update conversionStore (optional)
     conversionStore.set(fileId, {
       status: 'completed',
       convertedAt: new Date(),
-      outputPath: path.join('converted', `${fileId}.pdf`)
+      outputPath: convertedFilePath,
+      url: result.url,
     });
-  }, 3000); 
 
-  return { fileId, status: 'conversion_started' };
+    // 5. Return response with ImageKit URL
+    return {
+      fileId,
+      status: 'conversion_completed',
+      templateId,
+      url: result.url,
+    };
+
+  } catch (error) {
+    console.error('Conversion/upload failed:', error);
+    throw new Error('Failed to convert and upload resume');
+  }
 };
 
 export const checkConversionStatus = (fileId) => {

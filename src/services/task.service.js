@@ -5,6 +5,7 @@ import Category from "../models/category.model.js";
 import dayjs from "dayjs";
 import path from "path";
 import fs from "fs";
+import uploadFileToImageKit from "../utilities/imagekit.js"; // adjust path if needed
 
 export const createTaskService = async (taskBody, userId, file) => {
   const { userId: _remove, ...cleanedBody } = taskBody;
@@ -15,15 +16,14 @@ export const createTaskService = async (taskBody, userId, file) => {
   };
 
   if (file) {
-    taskData.attachment = file.filename;
+    const uploadResponse = await uploadFileToImageKit(file, file.filename, "/Tasks");
+    taskData.attachment = uploadResponse.url; // Save ImageKit URL
   }
 
   const task = new Task(taskData);
   await task.save();
 
-  // ⬆️ Create Task, now update category goal count
   const category = await Category.findOne({ _id: task.category, user: userId });
-
   if (category) {
     category.goals += 1;
     await category.save();
@@ -55,12 +55,17 @@ export const findTaskById = async (taskId) => {
   return await Task.findById(taskId);
 };
 
-export const updateTaskService = async (taskId, updates, userId) => {
+export const updateTaskService = async (taskId, updates, userId, file) => {
   try {
     const task = await Task.findOne({ _id: taskId, user: userId });
     if (!task) return null;
 
-    // Only allow updates on valid schema fields
+    // Upload attachment if file is provided
+    if (file) {
+      const imagekitResult = await uploadFileToImageKit(file, file.originalname, "TaskAttachments");
+      updates.attachment = imagekitResult.url;
+    }
+
     const allowedFields = [
       "title",
       "category",
@@ -78,19 +83,18 @@ export const updateTaskService = async (taskId, updates, userId) => {
       if (key === "customStats") {
         let parsedStats = updates[key];
 
-        // Handle stringified JSON input
         if (typeof parsedStats === "string") {
           try {
             parsedStats = JSON.parse(parsedStats);
           } catch (e) {
             console.error("Invalid JSON for customStats:", updates[key]);
-            continue; // Skip this field if parsing fails
+            continue;
           }
         }
 
         if (Array.isArray(parsedStats)) {
           task.customStats = parsedStats;
-          task.markModified("customStats"); // Ensure mongoose detects the change
+          task.markModified("customStats");
         } else {
           console.warn("customStats is not an array. Skipped.");
         }

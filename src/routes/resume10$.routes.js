@@ -14,14 +14,9 @@ const upload = multer({
   dest: 'uploads/'
 });
 
+router.post('/upload', upload.single('resume'), uploadResumeController);
 
-
-
-  router.post('/upload', upload.single('resume'), uploadResumeController);
-
-
-
-  router.post('/convert/:file_id', 
+router.post('/convert/:file_id', 
     express.json(), 
     express.urlencoded({ extended: true }), 
     async (req, res) => {
@@ -64,7 +59,7 @@ const upload = multer({
     }
   );
   
-  router.get('/status/:file_id', async (req, res) => {
+router.get('/status/:file_id', async (req, res) => {
     try {
       const status = await checkConversionStatus(req.params.file_id);
       res.json(status);

@@ -1,26 +1,58 @@
-import { uploadResume as uploadResumeService, checkConversionStatus } from '../services/file.Service.js';
+import { uploadResume as uploadResumeService } from '../services/file.Service.js';
 import  fs  from 'fs';
 import path from 'path';
 import { fileURLToPath } from "url";
 import { v4 as uuidv4 } from 'uuid';
-import { payForResume } from "../services/resume10$.service.js"
+// import { payForResume } from "../services/resume10$.service.js"
 import { generateCoverLetterService } from "../services/resume10$.service.js";
 import {uploadResume} from "../services/file.Service.js"
 import { successResponse, serverErrorResponse } from "../utilities/response.js";
+import Resume from "../models/resume.model.js"; 
+// import {startConversion} from "../services/file.Service.js"
+// import { extractTextFromResume } from "../services/extract.service.js";
+import { convertWithOpenRouter } from "../services/resume10$.service.js";
+import axios from "axios";
+import fetch from "node-fetch";
+import { createRequire } from "module";
+import puppeteer from 'puppeteer';
+import pdf from "html-pdf";
+const require = createRequire(import.meta.url);
+const pdfParse = require("pdf-parse");
+
+
 
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+
 export const uploadResumeController = async (req, res) => {
   try {
+    console.log("in API");
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
-    const result = await uploadResume(req.file);
+    const userId = req.user?.userId;
+    console.log("user id", userId);
+    if (!userId) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
 
-    console.log(result);
+    console.log(req.file);
+    console.log("before service");
+
+    const result = await uploadResume(req.file); 
+    console.log("result", result);
+
+    await Resume.create({
+      fileId: result.fileId,
+      userId,
+      originalFileName: req.file.originalname,
+      resumeUrl: result.resumeUrl,
+      status: "pending",
+      paymentStatus: "pending",
+    });
 
     res.status(200).json({
       status: 'success',
@@ -36,82 +68,169 @@ export const uploadResumeController = async (req, res) => {
   }
 };
 
-export const convertResume = async (fileId, templateId) => {
-  const filePath = path.join('uploads', `${fileId}.pdf`);
+
+
+// export const convertResume = async (req, res) => {
+//   try {
+//     console.log("in API of convert resume")
+//     const { resumeUrl, template } = req.body;
+
+//     if (!resumeUrl || !template) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Both 'resumeUrl' and 'templateId' are required.",
+//       });
+//     }
+
+
+//     const pdfBuffer = await fetch(resumeUrl).then((res) => res.buffer());
+//     const parsed = await pdfParse(pdfBuffer);
+//     const resumeText = parsed.text?.trim();
+
+//     if (!resumeText) {
+//       return res.status(422).json({
+//         success: false,
+//         message: "Could not extract text from resume.",
+//       });
+//     }
+//     const prompt = `
+// You are a resume formatter. Below is the raw resume text extracted from a PDF, and an HTML resume template.
+
+// Your job is to:
+// - Fill the HTML template using the data from the resume
+// - Replace placeholders like {{name}}, {{summary}}, {{experience}}, etc.
+// - Return valid HTML only, no extra text.
+
+// Resume Text:
+// -------------------------
+// ${resumeText}
+// -------------------------
+
+// HTML Template:
+// -------------------------
+// ${template}
+// -------------------------
+// `;
+
+//     const response = await axios.post(
+//       "https://openrouter.ai/api/v1/chat/completions",
+//       {
+//         model: "openai/gpt-3.5-turbo",
+//         messages: [
+//           { role: "system", content: "You are an expert resume HTML generator." },
+//           { role: "user", content: prompt },
+//         ],
+//         temperature: 0.2,
+//       },
+//       {
+//         headers: {
+//           Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+//           "Content-Type": "application/json",
+//         },
+//       }
+//     );
+
+//     const html = response.data.choices?.[0]?.message?.content?.trim();
+
+//     return res.status(200).json({
+//       success: true,
+//       convertedResume: html,
+//     });
+//   } catch (err) {
+//     console.error("convertResume error:", err);
+//     res.status(500).json({ success: false, message: err.message });
+//   }
+// };
+
+
+export const convertResume = async (req, res) => {
   try {
-    await fs.access(filePath);
-  } catch {
-    throw new Error('Original file not found - upload may have failed');
-  }
+    console.log("in API of convert resume");
+    const { resumeUrl, template } = req.body;
 
-  return {
-    status: 'conversion_started',
-    fileId,
-    templateUsed: templateId,
-    timestamp: new Date().toISOString()
-  };
-};
-
-export const getConversionStatus = async (req, res) => {
-  try {
-    const { file_id } = req.params;
-    const result = await checkConversionStatus(file_id);
-
-    res.json(result);
-  } catch (error) {
-    console.error('Status check error:', error);
-    res.status(500).json({ error: error.message || 'Internal server error' });
-  }
-};
-
-export const handleResumePayment = async (req, res) => {
-  try {
-    const userId = req.user.userId;
-    const { fileId } = req.body;
-
-    if (!fileId) return serverErrorResponse(res, 400, "fileId is required");
-
-    const result = await payForResume(userId, fileId);
-
-    return successResponse(res, {
-      message: result.alreadyPaid
-        ? "Payment already made. Download available."
-        : "Payment successful. Resume ready to download.",
-      data: { downloadUrl: result.downloadUrl },
-    });
-  } catch (err) {
-    console.error("Error in /resume/pay:", err); 
-    return serverErrorResponse(res, 500, err.message || "Something went wrong");
-  }
-};
-
-
-export const downloadResume = async (req, res) => {
-  try {
-    const { fileId } = req.params;
-
-    const filePath = path.join(__dirname, "..", "uploads", `${fileId}.pdf`);
-
-    console.log("Checking for file at:", filePath);
-console.log("Uploads folder contains:");
-fs.readdirSync(path.join(__dirname, "..", "uploads")).forEach(file => console.log(" -", file));
-
-
-    if (!fs.existsSync(filePath)) {
-      console.error("File not found:", filePath);
-      return res.status(404).json({
+    if (!resumeUrl || !template) {
+      return res.status(400).json({
         success: false,
-        message: "Converted resume not found",
+        message: "Both 'resumeUrl' and 'templateId' are required.",
       });
     }
 
-    return res.download(filePath, `${fileId}.pdf`); 
-  } catch (err) {
-    console.error("Download error:", err);
-    res.status(500).json({
-      success: false,
-      message: "Server error",
+    const pdfBuffer = await fetch(resumeUrl).then((res) => res.buffer());
+    const parsed = await pdfParse(pdfBuffer);
+    const resumeText = parsed.text?.trim();
+
+    if (!resumeText) {
+      return res.status(422).json({
+        success: false,
+        message: "Could not extract text from resume.",
+      });
+    }
+
+    const prompt = `
+You are a resume formatter. Below is the raw resume text extracted from a PDF, and an HTML resume template.
+
+Your job is to:
+- Fill the HTML template using the data from the resume
+- Replace placeholders like {{name}}, {{summary}}, {{experience}}, etc.
+- Return valid HTML only, no extra text.
+
+Resume Text:
+-------------------------
+${resumeText}
+-------------------------
+
+HTML Template:
+-------------------------
+${template}
+-------------------------
+`;
+
+    const response = await axios.post(
+      "https://openrouter.ai/api/v1/chat/completions",
+      {
+        model: "openai/gpt-3.5-turbo",
+        messages: [
+          { role: "system", content: "You are an expert resume HTML generator." },
+          { role: "user", content: prompt },
+        ],
+        temperature: 0.2,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    const html = response.data.choices?.[0]?.message?.content?.trim();
+
+    // 1️⃣ Create a unique filename
+    const filename = `resume-${uuidv4()}.pdf`;
+    const outputPath = path.join("public", "converted-resumes", filename);
+
+    // 2️⃣ Ensure folder exists
+    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+
+    // 3️⃣ Generate the PDF from HTML
+    pdf.create(html, { format: "A4" }).toFile(outputPath, (err, result) => {
+      if (err) {
+        console.error("PDF generation error:", err);
+        return res.status(500).json({ success: false, message: "Failed to generate PDF" });
+      }
+
+      // 4️⃣ Return download link
+      const fileUrl = `${req.protocol}://${req.get("host")}/converted-resumes/${filename}`;
+      return res.status(200).json({
+        success: true,
+        convertedResume: html,
+        downloadLink: fileUrl,
+      });
     });
+
+  } catch (err) {
+    console.error("convertResume error:", err);
+    res.status(500).json({ success: false, message: err.message });
   }
 };
 
@@ -134,7 +253,5 @@ export const generateCoverLetter = async (req, res) => {
     return serverErrorResponse(res, 500, "Internal server error");
   }
 };
-
-
 
 

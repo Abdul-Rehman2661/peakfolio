@@ -116,14 +116,15 @@ export const updateUser = async (req, res) => {
   try {
     const userId = req.user.userId;
     const updates = { ...req.body };
-    // const file = req.file;
+    
+    const user = await findUserById(userId);
 
-    const updatedUser = await updateUserData(userId, updates, req.files);
+    if (!user) return notFoundResponse(res, messages.NotFound);
+
+    const updatedUser = await updateUserData(user, updates, req.files);
     
     if (!updatedUser) return notFoundResponse(res, messages.NotFound);
 
-    // console.log(updates);
-    console.log("updatedUser",updatedUser)
     return successResponse(res, messages.updateSuccess, {
       user: updatedUser,
       ...(updatedUser.resume && { resumeUrl: updatedUser.resume }),

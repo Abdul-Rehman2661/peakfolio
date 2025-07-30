@@ -16,8 +16,11 @@ import {
 import { chargeCustomer } from "../lib/stripe.js";
 import path from "path";
 import fs from "fs";
-
+import {fetchAllPackages, fetchSinglePackage} from "../lib/stripe.js"
 import { createResumePaymentIntent, verifyResumePayment } from "../lib/stripe.js";
+import { selectPackageService } from '../services/auth.service.js';
+import User from "../models/user.model.js"
+
 
 export const createStripeCustomer = async (req, res) => {
   try {
@@ -51,16 +54,30 @@ export const setDefaultCard = async (req, res) => {
 
 export const chargeCustomerForResume = async (req, res) => {
   try {
-    const { userId } = req.body;
-    const intent = await chargeCustomerService(userId);
+    const { userId, amount, priceId } = req.body;
+
+    const intent = await chargeCustomerService(userId, amount);
+
     if (!intent) {
       return notFoundResponse(res, messages.NotFound);
     }
+
+    if (intent && priceId) {
+      const now = new Date();
+      const expiryDate = new Date(now.setDate(now.getDate() + 30));
+
+      await User.findByIdAndUpdate(userId, {
+        selectedPackage: priceId,
+        packageExpireyDate: expiryDate,
+      });
+    }
+
     return successResponse(res, messages.success, { paymentIntent: intent });
-  } catch (err) {
-    return serverErrorResponse(res, messages.paymentCapture);
+  } catch (error) {
+    return errorResponse(res, error.message || "Something went wrong");
   }
 };
+
 
 export const initiateResumePayment = async (req, res) => {
   try {
@@ -188,4 +205,64 @@ export const downloadResume = async (req, res) => {
     });
   }
 };
+
+export const getAllPackages = async (req, res) => {
+  try {
+    const packages = await fetchAllPackages();
+    return successResponse(res, {
+      message: 'Packages fetched successfully',
+      data: packages,
+    });
+  } catch (error) {
+    console.error('Error fetching packages:', error);
+    return serverErrorResponse(res, {
+      message: 'Failed to fetch packages',
+      error,
+    });
+  }
+};
+
+export const getSinglePackage = async (req, res) => {
+  try {
+    const { priceId } = req.params;
+
+    const singlePackage = await fetchSinglePackage(priceId);
+
+    return successResponse(res, {
+      message: 'Package fetched successfully',
+      data: singlePackage,
+    });
+  } catch (error) {
+    console.error('Error fetching single package:', error);
+    return serverErrorResponse(res, {
+      message: 'Failed to fetch package',
+      error,
+    });
+  }
+};
+
+export const selectPackage = async (req, res) => {
+  try {
+    const userId = req.user?.userId;
+    const { priceId } = req.body;
+
+    if (!priceId) {
+      return serverErrorResponse(res, { message: "priceId is required" });
+    }
+
+    const updatedUser = await selectPackageService(userId, priceId);
+
+    return successResponse(res, {
+      message: "Package selected successfully",
+      data: { selectedPackage: updatedUser.selectedPackage }
+    });
+  } catch (error) {
+    console.error('Error selecting package:', error);
+    return serverErrorResponse(res, {
+      message: "Failed to select package",
+      error,
+    });
+  }
+};
+
 

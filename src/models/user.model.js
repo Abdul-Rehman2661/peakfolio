@@ -44,8 +44,23 @@ const userSchema = new mongoose.Schema(
         type: mongoose.Schema.Types.ObjectId,
         ref: "Category",
       },
-    ],
 
+    ],
+    PremiumFeature: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "PremiumFeature",
+      },
+    ],
+    selectedPackage: {
+      type: String, 
+      default: null,
+    },
+
+    packageExpireyDate: {
+      type: Date,
+    },
+    
     statistics: {
       type: [String], 
     },

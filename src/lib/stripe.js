@@ -40,6 +40,7 @@ export const attachPaymentMethod = async (userId, customerId, paymentMethodId, c
     { upsert: true, new: true }
   );
 
+  console.log(paymentMethod.card);
   const user = await User.findById(userId);
   user.cards.push(card._id);
   if (!user.defaultCard) user.defaultCard = card._id;
@@ -61,7 +62,7 @@ export const setDefaultPaymentMethod = async (userId, customerId, paymentMethodI
   return true;
 };
 
-export const chargeCustomer = async (userId, customerId, amount = 200) => {
+export const chargeCustomer = async (userId, customerId, amount) => {
   const user = await User.findById(userId).populate("defaultCard");
   if (!user.defaultCard) throw new Error("No default card");
 
@@ -76,6 +77,7 @@ export const chargeCustomer = async (userId, customerId, amount = 200) => {
 
   return paymentIntent;
 };
+
 
 export const createResumePaymentIntent = async (userId, fileId) => {
   const user = await User.findById(userId).populate("defaultCard");
@@ -121,5 +123,43 @@ export const verifyResumePayment = async (paymentIntentId) => {
     userId: paymentIntent.metadata.userId,
     fileId: paymentIntent.metadata.fileId,
     amount: paymentIntent.amount / 100
+  };
+};
+
+export const fetchAllPackages = async () => {
+  // Step 1: Get all active prices
+  const prices = await stripe.prices.list({ expand: ['data.product'], limit: 100 });
+
+  // Step 2: Format the response
+  const packages = prices.data.map((price) => {
+    const product = price.product;
+
+    return {
+      id: price.id,
+      productId: product.id,
+      name: product.name,
+      description: product.description,
+      currency: price.currency,
+      unit_amount: price.unit_amount,
+      interval: price.recurring?.interval || null,
+    };
+  });
+
+  return packages;
+};
+
+export const fetchSinglePackage = async (priceId) => {
+  const price = await stripe.prices.retrieve(priceId, {
+    expand: ['product'],
+  });
+
+  return {
+    id: price.id,
+    productId: price.product.id,
+    name: price.product.name,
+    description: price.product.description,
+    currency: price.currency,
+    unit_amount: price.unit_amount,
+    interval: price.recurring?.interval || null,
   };
 };

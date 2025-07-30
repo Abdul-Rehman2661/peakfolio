@@ -1,91 +1,89 @@
 import axios from 'axios';
 import { openRouterConfig } from '../utilities/openRouter.js';
-import fs from 'fs/promises';
+import fs from 'fs';
 import Resume from "../models/resume.model.js";
 import User from "../models/user.model.js"
 import { chargeCustomer } from "../lib/stripe.js";
-import { checkConversionStatus } from "./file.Service.js"; 
 
-export const convertWithOpenRouter = async (filePath, templateId) => {
+import FormData from 'form-data';
+
+
+
+
+export const openRouterConfigure = {
+  baseUrl: "https://openrouter.ai/api", 
+  apiKey: process.env.OPENAI_API_KEY,    
+};
+
+export const convertWithOpenRouter = async (resumeText, templateName) => {
   try {
-    const fileContent = await fs.readFile(filePath);
-    const base64File = fileContent.toString('base64');
+    const prompt = `
+You are a professional resume formatter. I will give you the raw resume content, and you must convert it to a "${templateName}" style template. Keep formatting clean and professional. Do not include irrelevant content. Only return the resume content in formatted plain text (no HTML).
 
-    const payload = {
-      file: base64File,
-      template_id: templateId,
-      options: {
-        format: 'pdf',
-        quality: 'high'
-      }
-    };
-
-    console.log('Sending to OpenRouter:', { 
-      templateId,
-      fileSize: fileContent.length 
-    });
+Resume Content:
+${resumeText}
+`;
 
     const response = await axios.post(
-      `${openRouterConfig.baseUrl}${openRouterConfig.endpoints.convert}`,
-      payload,
+      `${openRouterConfigure.baseUrl}/v1/chat/completions`,
+      {
+        model: "openai/gpt-4", // or any available model
+        messages: [
+          {
+            role: "system",
+            content: "You are a resume formatting expert.",
+          },
+          {
+            role: "user",
+            content: prompt,
+          },
+        ],
+      },
       {
         headers: {
-          'Authorization': `Bearer ${openRouterConfig.apiKey}`,
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
+          Authorization: `Bearer ${openRouterConfigure.apiKey}`,
         },
-        timeout: 30000 
       }
     );
 
-    if (!response.data?.file) {
-      throw new Error('No file data in OpenRouter response');
-    }
-
-    return {
-      convertedFile: Buffer.from(response.data.file, 'base64'),
-      originalFormat: response.data.original_format || 'unknown',
-      pages: response.data.pages || 1
-    };
-
+    return response.data.choices[0].message.content;
   } catch (error) {
-    console.error('OpenRouter Conversion Error:', {
-      error: error.response?.data || error.message,
-      status: error.response?.status,
-      headers: error.response?.headers
-    });
-    throw new Error(`OpenRouter conversion failed: ${error.response?.data?.message || error.message}`);
+    console.error("OpenRouter Conversion Error:", error?.response?.data || error);
+    throw new Error("OpenRouter conversion failed");
   }
 };
 
-export const payForResume = async (userId, fileId) => {
-  const resumeStatus = await checkConversionStatus(fileId);
 
-  if (!resumeStatus || resumeStatus.status !== "completed") {
-    throw new Error("Resume not ready for download");
-  }
+// export const payForResume = async (userId, fileId, amount) => {
+//   const resumeStatus = await checkConversionStatus(fileId);
 
-  const alreadyPaid = await Resume.findOne({ userId, fileId });
-  if (alreadyPaid) {
-    return { alreadyPaid: true, downloadUrl: resumeStatus.downloadUrl };
-  }
+//   if (!resumeStatus || resumeStatus.status !== "completed") {
+//     throw new Error("Resume not ready for download");
+//   }
 
-  const user = await User.findById(userId);
-  if (!user?.stripeCustomerId) throw new Error("Stripe customer not found"); 
-  const paymentIntent = await chargeCustomer(userId, user.stripeCustomerId, 1000); 
+//   const alreadyPaid = await Resume.findOne({ userId, fileId });
+//   if (alreadyPaid) {
+//     return { alreadyPaid: true, downloadUrl: resumeStatus.downloadUrl };
+//   }
 
-  await Resume.create({
-    userId,
-    fileId,
-    amountPaid: 10,
-    paymentIntentId: paymentIntent.id,
-  });
+//   const user = await User.findById(userId);
+//   if (!user?.stripeCustomerId) throw new Error("Stripe customer not found");
 
-  return {
-    alreadyPaid: false,
-    downloadUrl: resumeStatus.downloadUrl,
-  };
-};
+//   const paymentIntent = await chargeCustomer(userId, user.stripeCustomerId, amount);
+
+//   await Resume.create({
+//     userId,
+//     fileId,
+//     amountPaid: amount * 100, 
+//     paymentIntentId: paymentIntent.id,
+//   });
+
+//   return {
+//     alreadyPaid: false,
+//     downloadUrl: resumeStatus.downloadUrl,
+//   };
+// };
+
 
 export const generateCoverLetterService = async ({ name, jobTitle, companyName, customMessage }) => {
   const prompt = `
@@ -121,4 +119,3 @@ The tone should be professional and tailored to the job role.
     throw err;
   }
 };;
-

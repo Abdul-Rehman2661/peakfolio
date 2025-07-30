@@ -39,9 +39,8 @@ export const findUserWithCardsById = async (id) => {
   return await User.findById(id).populate("defaultCard cards");
 };
 
-export const updateUserData = async (userId, updates, file) => {
-  const user = await findUserById(userId);
-  if (!user) return null;
+export const updateUserData = async (user, updates, file) => {
+ 
   const { error, value: validUpdates } = userUpdateSchema.validate(updates);
   if (error) throw error;
   for (const key in validUpdates) {
@@ -55,8 +54,8 @@ export const updateUserData = async (userId, updates, file) => {
   }
 
   if (file) {
-    if (file.profile?.[0]) {
-      const profileFile = file.profile[0];
+    if (file.profileImage?.[0]) {
+      const profileFile = file.profileImage[0];
       const imageBuffer = fs.readFileSync(profileFile.path);
   
       const uploadedProfile = await imagekit.upload({
@@ -105,7 +104,17 @@ export const updateUserData = async (userId, updates, file) => {
 
   await user.save();
 
-  await addActivity(userId, "Profile Updated", "You updated your profile information.");
+  await addActivity(user._id, "Profile Updated", "You updated your profile information.");
 
-  return await findUserWithCardsById(userId);
+  return await findUserWithCardsById(user._id);
+};
+
+export const selectPackageService = async (userId, priceId) => {
+  const updatedUser = await User.findByIdAndUpdate(
+    userId,
+    { selectedPackage: priceId },
+    { new: true }
+  );
+
+  return updatedUser;
 };

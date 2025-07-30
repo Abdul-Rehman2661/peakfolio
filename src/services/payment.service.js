@@ -22,11 +22,12 @@ export const setDefaultCardService = async (userId, customerId, paymentMethodId)
   return await stripeService.setDefaultPaymentMethod(userId, customerId, paymentMethodId);
 };
 
-export const chargeCustomerService = async (userId) => {
+export const chargeCustomerService = async (userId, amount) => {
   const user = await User.findById(userId);
   if (!user || !user.stripeCustomerId) return null;
-  return await stripeService.chargeCustomer(userId, user.stripeCustomerId);
+  return await stripeService.chargeCustomer(userId, user.stripeCustomerId, amount);
 };
+
 
 export const downloadResumePDFService = async (userId, res) => {
   const resumePath = path.join(__dirname, "../../resumes", `${userId}.pdf`);
@@ -35,5 +36,4 @@ export const downloadResumePDFService = async (userId, res) => {
   res.download(resumePath, "resume.pdf");
   return true;
 };
-
 

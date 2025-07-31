@@ -129,19 +129,22 @@ export const verifyResumePayment = async (paymentIntentId) => {
 export const fetchAllPackages = async () => {
   // Step 1: Get all active prices
   const prices = await stripe.prices.list({ expand: ['data.product'], limit: 100 });
-
+  console.log("prices", prices);
   // Step 2: Format the response
   const packages = prices.data.map((price) => {
     const product = price.product;
-
+    console.log("product", product);
     return {
       id: price.id,
       productId: product.id,
       name: product.name,
       description: product.description,
       currency: price.currency,
-      unit_amount: price.unit_amount,
+      unit_amount: price.unit_amount / 100,
       interval: price.recurring?.interval || null,
+      duration: price.recurring
+        ? `${price.recurring.interval_count} ${price.recurring.interval}${price.recurring.interval_count > 1 ? 's' : ''}`
+        : null,
     };
   });
 
@@ -159,7 +162,10 @@ export const fetchSinglePackage = async (priceId) => {
     name: price.product.name,
     description: price.product.description,
     currency: price.currency,
-    unit_amount: price.unit_amount,
+    unit_amount: price.unit_amount / 100,
     interval: price.recurring?.interval || null,
+    duration: price.recurring
+    ? `${price.recurring.interval_count} ${price.recurring.interval}${price.recurring.interval_count > 1 ? 's' : ''}`
+    : null,
   };
 };

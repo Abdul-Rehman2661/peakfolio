@@ -54,8 +54,8 @@ export const setDefaultCard = async (req, res) => {
 
 export const chargeCustomerForResume = async (req, res) => {
   try {
-    const { userId, amount, priceId } = req.body;
-
+    const { userId, amount, priceId, expiryCount } = req.body;
+console.log("expiryCount:", expiryCount);
     const intent = await chargeCustomerService(userId, amount);
 
     if (!intent) {
@@ -64,11 +64,12 @@ export const chargeCustomerForResume = async (req, res) => {
 
     if (intent && priceId) {
       const now = new Date();
-      const expiryDate = new Date(now.setDate(now.getDate() + 30));
-
+      console.log("now", now);
+      const expiryDate = new Date(now.setDate(now.getDate() + expiryCount));
       await User.findByIdAndUpdate(userId, {
         selectedPackage: priceId,
         packageExpireyDate: expiryDate,
+        isFeatured: true,
       });
     }
 

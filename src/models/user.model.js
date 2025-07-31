@@ -56,7 +56,10 @@ const userSchema = new mongoose.Schema(
       type: String, 
       default: null,
     },
-
+    isFeatured: {
+      type: Boolean,
+      default: false, 
+    },
     packageExpireyDate: {
       type: Date,
     },

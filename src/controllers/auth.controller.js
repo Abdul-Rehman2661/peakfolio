@@ -20,6 +20,8 @@ import {
   authorizationErrorResponse
 } from "../utilities/response.js";
 import { createStripeCustomerService } from "../services/payment.service.js";
+import {fetchAllPackages} from "../lib/stripe.js"
+import User from "../models/user.model.js"
 
 export const signup = async (req, res) => {
   const userData = { ...req.body };
@@ -47,6 +49,28 @@ export const signup = async (req, res) => {
     await newUser.save();
 
     generateToken(newUser._id, newUser.role, res);
+
+    const packagesResponse = await fetchAllPackages();
+    console.log("packagesResponse", packagesResponse);
+
+
+// Step 2: Find the Free Tier package (unit_amount === 0)
+const freePackage = packagesResponse?.find(pkg => pkg.unit_amount === 0);
+console.log("freePackage", freePackage);
+
+if (freePackage) {
+  const freePackageId = freePackage.id; // Stripe Price ID
+
+   await User.findByIdAndUpdate(newUser._id, {
+   
+    selectedPackage:freePackageId,
+    
+  });
+
+  console.log("Stored Free Package ID in user:", freePackageId);
+} else {
+  console.warn("No free package found.");
+}
 
     return successResponse(res, messages.userRegister, {
       _id: newUser._id,

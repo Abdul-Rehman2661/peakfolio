@@ -155,7 +155,7 @@ export const convertResume = async (req, res) => {
       });
     }
 
-    const pdfBuffer = await fetch(resumeUrl).then((res) => res.buffer());
+    const pdfBuffer = await fetch(resumeUrl).then((res) => res.arrayBuffer());
     const parsed = await pdfParse(pdfBuffer);
     const resumeText = parsed.text?.trim();
 

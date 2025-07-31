@@ -1,6 +1,6 @@
 const messages = {
     ok: "success",
-    userRegister: "Your Request Has Been sent for Approval",
+    userRegister: "Registered Successfully",
     created: "Created Successfully",
     QuoteAdded: "Quote added successfully",
     NotFound: "Record Not Found",

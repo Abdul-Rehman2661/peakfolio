@@ -36,9 +36,6 @@ export const createTaskService = async (taskBody, userId, file) => {
 
  export const updateCategoryStats = async ({ categoryId, incGoal, incAchievement }) => {
 
-  console.log("Updating category stats with:", { categoryId, incGoal, incAchievement });
-
-
   await Category.updateOne(
     { _id: categoryId },
     {

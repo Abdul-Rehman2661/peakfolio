@@ -51,12 +51,10 @@ export const signup = async (req, res) => {
     generateToken(newUser._id, newUser.role, res);
 
     const packagesResponse = await fetchAllPackages();
-    console.log("packagesResponse", packagesResponse);
 
 
 // Step 2: Find the Free Tier package (unit_amount === 0)
 const freePackage = packagesResponse?.find(pkg => pkg.unit_amount === 0);
-console.log("freePackage", freePackage);
 
 if (freePackage) {
   const freePackageId = freePackage.id; // Stripe Price ID
@@ -157,7 +155,6 @@ export const updateUser = async (req, res) => {
 
    
   } catch (error) {
-    console.log(error)
     return serverErrorResponse(res, messages.UpdateUserErr); 
   }
 };

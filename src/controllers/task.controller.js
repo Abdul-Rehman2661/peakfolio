@@ -104,7 +104,7 @@ export const deleteTask = async (req, res) => {
 
 export const filterTasks = async (req, res) => {
   try {
-    console.log("in api");
+
     const userId = req.user?.userId;
     if (!userId) {
       return authorizationErrorResponse(res, messages.taskNotFound);

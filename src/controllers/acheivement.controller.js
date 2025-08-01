@@ -85,7 +85,6 @@ if (req.files && req.files.length > 0) {
 export const getAllAchievements = async (req, res) => {
   try {
     const achievements = await getAchievementsService(req?.user?.userId);
-    console.log("req.user._id:", req?.user?.userId);
     return successResponse(res, messages.ok, achievements);
   } catch (error) {
     return serverErrorResponse(res, messages.GetAcheivementErr);
@@ -101,28 +100,6 @@ export const getAchievementById = async (req, res) => {
     return serverErrorResponse(res, messages.GetAcheivementById);
   }
 };
-
-// export const updateAchievement = async (req, res) => {
-//   try {
-//     const { id } = req.params;
-//     const updates = req.body;
-
-//     console.log("params:", id);
-//     console.log("body:", updates); // ✅ Will work for both JSON and form-data
-
-//     const updated = await updateAchievementService(id, updates);
-//     if (!updated) {
-//       return res.status(404).json({ message: "Achievement not found" });
-//     }
-
-//     return res
-//       .status(200)
-//       .json({ message: "Updated successfully", data: updated });
-//   } catch (error) {
-//     console.error("Update error:", error);
-//     return res.status(500).json({ message: "Failed to update achievement" });
-//   }
-// };
 
 export const updateAchievement = async (req, res) => {
   try {
@@ -162,7 +139,6 @@ export const updateAchievement = async (req, res) => {
     if (!updated) {
       return res.status(404).json({ success: false, message: "Achievement not found" });
     }
-console.log("updated", updated);
     return successResponse(res, messages.updateSuccess, updated);
   } catch (error) {
     console.error("Update error:", error);

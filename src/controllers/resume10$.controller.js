@@ -28,22 +28,17 @@ const __dirname = path.dirname(__filename);
 
 export const uploadResumeController = async (req, res) => {
   try {
-    console.log("in API");
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
     const userId = req.user?.userId;
-    console.log("user id", userId);
+
     if (!userId) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
-    console.log(req.file);
-    console.log("before service");
-
     const result = await uploadResume(req.file); 
-    console.log("result", result);
 
     await Resume.create({
       fileId: result.fileId,
@@ -69,83 +64,9 @@ export const uploadResumeController = async (req, res) => {
 };
 
 
-
-// export const convertResume = async (req, res) => {
-//   try {
-//     console.log("in API of convert resume")
-//     const { resumeUrl, template } = req.body;
-
-//     if (!resumeUrl || !template) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Both 'resumeUrl' and 'templateId' are required.",
-//       });
-//     }
-
-
-//     const pdfBuffer = await fetch(resumeUrl).then((res) => res.buffer());
-//     const parsed = await pdfParse(pdfBuffer);
-//     const resumeText = parsed.text?.trim();
-
-//     if (!resumeText) {
-//       return res.status(422).json({
-//         success: false,
-//         message: "Could not extract text from resume.",
-//       });
-//     }
-//     const prompt = `
-// You are a resume formatter. Below is the raw resume text extracted from a PDF, and an HTML resume template.
-
-// Your job is to:
-// - Fill the HTML template using the data from the resume
-// - Replace placeholders like {{name}}, {{summary}}, {{experience}}, etc.
-// - Return valid HTML only, no extra text.
-
-// Resume Text:
-// -------------------------
-// ${resumeText}
-// -------------------------
-
-// HTML Template:
-// -------------------------
-// ${template}
-// -------------------------
-// `;
-
-//     const response = await axios.post(
-//       "https://openrouter.ai/api/v1/chat/completions",
-//       {
-//         model: "openai/gpt-3.5-turbo",
-//         messages: [
-//           { role: "system", content: "You are an expert resume HTML generator." },
-//           { role: "user", content: prompt },
-//         ],
-//         temperature: 0.2,
-//       },
-//       {
-//         headers: {
-//           Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-//           "Content-Type": "application/json",
-//         },
-//       }
-//     );
-
-//     const html = response.data.choices?.[0]?.message?.content?.trim();
-
-//     return res.status(200).json({
-//       success: true,
-//       convertedResume: html,
-//     });
-//   } catch (err) {
-//     console.error("convertResume error:", err);
-//     res.status(500).json({ success: false, message: err.message });
-//   }
-// };
-
-
 export const convertResume = async (req, res) => {
   try {
-    console.log("in API of convert resume");
+
     const { resumeUrl, template } = req.body;
 
     if (!resumeUrl || !template) {
@@ -238,8 +159,6 @@ ${template}
 export const generateCoverLetter = async (req, res) => {
   try {
     const { name, jobTitle, companyName, customMessage } = req.body;
-
-    // console.log("Incoming Request:", { name, jobTitle, companyName, customMessage });
 
     if (!name || !jobTitle || !companyName) {
       return serverErrorResponse(res, 400, "All fields except customMessage are required");

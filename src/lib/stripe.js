@@ -40,7 +40,6 @@ export const attachPaymentMethod = async (userId, customerId, paymentMethodId, c
     { upsert: true, new: true }
   );
 
-  console.log(paymentMethod.card);
   const user = await User.findById(userId);
   user.cards.push(card._id);
   if (!user.defaultCard) user.defaultCard = card._id;
@@ -129,11 +128,10 @@ export const verifyResumePayment = async (paymentIntentId) => {
 export const fetchAllPackages = async () => {
   // Step 1: Get all active prices
   const prices = await stripe.prices.list({ expand: ['data.product'], limit: 100 });
-  console.log("prices", prices);
   // Step 2: Format the response
   const packages = prices.data.map((price) => {
     const product = price.product;
-    console.log("product", product);
+
     return {
       id: price.id,
       productId: product.id,

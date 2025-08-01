@@ -56,7 +56,7 @@ export const uploadResume = async (file) => {
     folder: '/resumes', 
     useUniqueFileName: true,
   });
-console.log("uploadResponse", uploadResponse);
+
   await fs.unlink(filePath);
 
   fileStore.set(fileId, {

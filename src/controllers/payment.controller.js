@@ -55,7 +55,6 @@ export const setDefaultCard = async (req, res) => {
 export const chargeCustomerForResume = async (req, res) => {
   try {
     const { userId, amount, priceId, expiryCount } = req.body;
-console.log("expiryCount:", expiryCount);
     const intent = await chargeCustomerService(userId, amount);
 
     if (!intent) {
@@ -64,7 +63,6 @@ console.log("expiryCount:", expiryCount);
 
     if (intent && priceId) {
       const now = new Date();
-      console.log("now", now);
       const expiryDate = new Date(now.setDate(now.getDate() + expiryCount));
       await User.findByIdAndUpdate(userId, {
         selectedPackage: priceId,
@@ -91,12 +89,8 @@ export const initiateResumePayment = async (req, res) => {
 
     const { fileId } = req.params;
     const userId = req.user._id;
-    console.log("Incoming user ID:", req.user._id);
-    console.log("Type of user ID:", typeof req.user._id);
     
-    const testUser = await User.findById(req.user._id);
-    console.log("Test user lookup:", testUser ? "Found" : "Not found");
-    
+    const testUser = await User.findById(req.user._id);    
     const paymentIntent = await createResumePaymentIntent(req.user._id, req.params.fileId);
     
     res.json({

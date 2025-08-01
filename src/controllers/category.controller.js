@@ -5,8 +5,6 @@ import Category from "../models/category.model.js";
 
 export const createCategory = async (req, res) => {
   try {
-    console.log("BODY:", req.body); 
-
     const userId = req.user?.userId;
     const category = await categoryService.createCategoryService(
       req.body,

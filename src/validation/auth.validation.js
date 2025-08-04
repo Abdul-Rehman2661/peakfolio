@@ -30,6 +30,7 @@ export const userUpdateSchema = Joi.object({
   fullName: Joi.string().optional(),
   email: Joi.string().email().optional(),
   phone: Joi.string().allow("").optional(),
+  password: Joi.string().min(6).optional().label("password"),
   profileImage: Joi.string().allow("").optional(), 
   location: Joi.string().allow("").optional(),
   description: Joi.string().allow("").optional(),

@@ -76,9 +76,40 @@ export const convertResume = async (req, res) => {
       });
     }
 
-    const pdfBuffer = await fetch(resumeUrl).then((res) => res.arrayBuffer());
-    const parsed = await pdfParse(pdfBuffer);
-    const resumeText = parsed.text?.trim();
+    // const pdfBuffer = await fetch(resumeUrl).then((res) => res.arrayBuffer());
+    // const parsed = await pdfParse(pdfBuffer);
+    // const resumeText = parsed.text?.trim();
+
+    // if (!resumeText) {
+    //   return res.status(422).json({
+    //     success: false,
+    //     message: "Could not extract text from resume.",
+    //   });
+    // }
+
+
+    const fileBuffer = await fetch(resumeUrl).then((res) => res.arrayBuffer());
+    const fileType = resumeUrl.split('.').pop().toLowerCase();
+
+    let resumeText = "";
+
+    if (fileType === "pdf") {
+      const parsed = await pdfParse(fileBuffer);
+      resumeText = parsed.text?.trim();
+    } else if (fileType === "docx" || fileType === "doc") {
+      const mammoth = require("mammoth");
+      const result = await mammoth.extractRawText({ buffer: Buffer.from(fileBuffer) });
+      resumeText = result.value?.trim();
+    } else if (["jpg", "jpeg", "png"].includes(fileType)) {
+      const Tesseract = require("tesseract.js");
+      const imageResult = await Tesseract.recognize(Buffer.from(fileBuffer), 'eng');
+      resumeText = imageResult.data.text?.trim();
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: "Unsupported file type.",
+      });
+    }
 
     if (!resumeText) {
       return res.status(422).json({
@@ -87,6 +118,7 @@ export const convertResume = async (req, res) => {
       });
     }
 
+
     const prompt = `
 You are a resume formatter. Below is the raw resume text extracted from a PDF, and an HTML resume template.
 
@@ -94,6 +126,8 @@ Your job is to:
 - Fill the HTML template using the data from the resume
 - Replace placeholders like {{name}}, {{summary}}, {{experience}}, etc.
 - Return valid HTML only, no extra text.
+- Single resume can have multiple sections.
+- Single page resume 
 
 Resume Text:
 -------------------------

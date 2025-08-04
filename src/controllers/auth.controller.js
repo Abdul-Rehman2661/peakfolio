@@ -22,6 +22,9 @@ import {
 import { createStripeCustomerService } from "../services/payment.service.js";
 import {fetchAllPackages} from "../lib/stripe.js"
 import User from "../models/user.model.js"
+import Category from "../models/category.model.js"
+import { sendResetPasswordEmail } from "../utilities/sendEmail.js";
+import crypto from "crypto";
 
 export const signup = async (req, res) => {
   const userData = { ...req.body };
@@ -69,6 +72,24 @@ if (freePackage) {
 } else {
   console.warn("No free package found.");
 }
+
+const defaultCategoryNames = [
+  "Education",
+  "Personal development",
+  "Health and wellbeing",
+  "Side project",
+  "Professional"
+];
+
+// Step 2: Map them to objects with user ID
+const defaultCategories = defaultCategoryNames.map(name => ({
+  name,
+  user: newUser._id,
+  isDefault: true, // this is per-user, not global
+}));
+
+// Step 3: Insert them into the DB
+await Category.insertMany(defaultCategories);
 
     return successResponse(res, messages.userRegister, {
       _id: newUser._id,
@@ -182,6 +203,41 @@ export const logout = (req, res) => {
     return successResponse(res, messages.logout);
   } catch (error) {
     return serverErrorResponse(res, messages.logOutErr); 
+  }
+};
+
+export const forgotPassword = async (req, res) => {
+  const { email } = req.body;
+
+  if (!email) {
+    return badRequestErrorResponse(res, "Email is required");
+  }
+
+  try {
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return badRequestErrorResponse(res, "No account found with this email");
+    }
+
+    // Generate a random new password
+    const newPassword = crypto.randomBytes(6).toString("hex"); // 12-char random password
+
+    // Hash it
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+    // Update user's password
+    user.password = hashedPassword;
+    await user.save();
+
+    // Send email
+    await sendResetPasswordEmail(email, newPassword);
+
+    return successResponse(res, "A new password has been sent to your email");
+  } catch (err) {
+    console.error("Forgot password error:", err);
+    return serverErrorResponse(res, "Something went wrong. Please try again.");
   }
 };
 

@@ -13,6 +13,10 @@ const categorySchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
+  isDefault: {
+    type: Boolean,
+    default: false, 
+  },
   user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",

@@ -5,7 +5,7 @@ export const createTaskValidation = (data) => {
     title: Joi.string().required(),
     isImportant: Joi.boolean().optional(),
     description: Joi.string().optional(),
-    isCompleted: Joi.string().valid('Pending', 'Complete').optional(),
+    isCompleted: Joi.string().allow("").optional(),
     privateNote: Joi.string().optional(),
     category: Joi.string().optional(),
     customStats: Joi.alternatives()
@@ -21,7 +21,7 @@ export const updateTaskValidation = Joi.object({
   category: Joi.string(),
   isImportant: Joi.boolean(),
   description: Joi.string().allow(""),
-  isCompleted: Joi.string().valid("complete", "pending"),
+  isCompleted: Joi.string().allow("").optional(),
   targetDate: Joi.date(),
   privateNote: Joi.string().allow(""),
   customStats: Joi.array().items(
@@ -37,7 +37,7 @@ export const updateTaskValidation = Joi.object({
 
 export const filterTaskValidation = (query) => {
   const schema = Joi.object({
-    isCompleted: Joi.string().valid("All", "pending", "complete").optional(),
+    isCompleted: Joi.string().allow("").optional(),
     isImportant: Joi.string().valid("All", "true").optional(),
     time: Joi.string().valid("all", "recent", "month", "year").optional(),
   });

@@ -34,8 +34,8 @@ const taskSchema = new mongoose.Schema(
     },
     isCompleted: {
       type: String,
-      enum: ["complete", "pending"],
-      default: "pending",
+      // enum: ["complete", "pending"],
+      // default: "pending",
     },
     targetDate: {
       type: Date

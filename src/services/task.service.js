@@ -66,6 +66,7 @@ export const updateTaskService = async (taskId, updates, userId, file) => {
     const allowedFields = [
       "title",
       "category",
+      "importantDetails",
       "isImportant",
       "description",
       "isCompleted",

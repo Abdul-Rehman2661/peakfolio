@@ -29,6 +29,8 @@ import {
         completionDate,
         privateNotes,
         categoryId,
+        importantDetails,
+        completionDetails
       } = req.body;
   
       let customStats = [];
@@ -56,6 +58,8 @@ if (req.files && req.files.length > 0) {
       const achievementData = {
         title,
         description,
+        importantDetails,
+        completionDetails,
         important,
         isCompleted,
         completionDate,

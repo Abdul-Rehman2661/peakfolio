@@ -12,6 +12,14 @@ const achievementSchema = new mongoose.Schema(
   {
     title: { type: String, required: true },
     description: String,
+    importantDetails: {
+      type: String,
+      required: false, 
+    },
+    completionDetails: {
+      type: String,
+      required: false, 
+    },
     important: { type: Boolean, default: false },
     isCompleted: { type: Boolean, default: false },
     completionDate: Date,

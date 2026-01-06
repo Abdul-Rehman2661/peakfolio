@@ -75,9 +75,9 @@ if (freePackage) {
 
 const defaultCategoryNames = [
   "Education",
-  "Personal development",
-  "Health and wellbeing",
-  "Side project",
+  "Personal Development",
+  "Health and Wellness",
+  "Finance",
   "Professional"
 ];
 

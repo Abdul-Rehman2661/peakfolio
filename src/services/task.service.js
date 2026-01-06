@@ -68,6 +68,8 @@ export const updateTaskService = async (taskId, updates, userId, file) => {
       "category",
       "importantDetails",
       "isImportant",
+      "completed",
+      "completionDetails",
       "description",
       "isCompleted",
       "privateNote",

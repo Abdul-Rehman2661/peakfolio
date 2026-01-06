@@ -6,6 +6,8 @@ export const createTaskValidation = (data) => {
     isImportant: Joi.boolean().optional(),
     description: Joi.string().optional(),
     isCompleted: Joi.string().allow("").optional(),
+    completed: Joi.boolean().allow("").optional(),
+    completionDetails: Joi.string().optional(),
     privateNote: Joi.string().optional(),
     category: Joi.string().optional(),
     customStats: Joi.alternatives()
@@ -22,7 +24,8 @@ export const updateTaskValidation = Joi.object({
   isImportant: Joi.boolean(),
   description: Joi.string().allow(""),
   isCompleted: Joi.string().allow("").optional(),
-  targetDate: Joi.date(),
+  completed: Joi.boolean().allow("").optional(),
+  completionDetails: Joi.string().optional(),
   privateNote: Joi.string().allow(""),
   customStats: Joi.array().items(
     Joi.object({

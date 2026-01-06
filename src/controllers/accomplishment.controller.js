@@ -37,7 +37,6 @@ export const createAccomplishment = async (req, res) => {
   }
 };
 
-
 export const updateAccomplishment = async (req, res) => {
   try {
     const { id } = req.params;
@@ -78,3 +77,4 @@ export const updateAccomplishment = async (req, res) => {
     return serverErrorResponse(res, messages.AccomplishmentUpdateErr);
   }
 };
+

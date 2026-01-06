@@ -150,8 +150,6 @@ export const updateAchievement = async (req, res) => {
   }
 };
 
-
-
 export const deleteAchievement = async (req, res) => {
   try {
     const deleted = await deleteAchievementService(req.params.id);

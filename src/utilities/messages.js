@@ -88,6 +88,7 @@ const messages = {
     categoryFetched: "Categories fetched successfully",
     taskCreated: "Task created successfully",
     achievementCreated: "Achievement created successfully",
+    deleteAccErr: "Error in delete Accomplishment"
   };
 
   export default messages;
